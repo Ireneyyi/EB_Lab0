@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PX-AI 智慧零售整合平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pxBlue: '#003B73',
+            pxBlueDark: '#00264D',
+            pxBlueLight: '#EBF3FA',
+            pxGreen: '#1E8E5A',
+            pxGreenLight: '#E8F6EF',
+            pxAmber: '#D97706',
+            pxAmberLight: '#FEF3C7',
+            pxCanvas: '#F6F8FB'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+    html.font-large {
+      font-size: 19px;
+    }
+    html.font-xlarge {
+      font-size: 22px;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Realistic E-Ink ESL Hardware Simulation */
+    .esl-bezel {
+      background: #1E293B;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    }
+    .esl-screen {
+      background-color: #F5F5F0;
+      background-image: radial-gradient(#DCDCD3 0.65px, transparent 0.65px);
+      background-size: 7px 7px;
+      border-radius: 9px;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+    .esl-flash {
+      animation: einkRefresh 0.85s ease-in-out;
+    }
+    @keyframes einkRefresh {
+      0% { filter: invert(0); }
+      25% { filter: invert(0.95); }
+      55% { filter: invert(0.15); }
+      80% { filter: invert(0.85); }
+      100% { filter: invert(0); }
+    }
+
+    /* Crisp Retail Barcode Pattern */
+    .barcode-strip {
+      height: 20px;
+      background: repeating-linear-gradient(
+        90deg,
+        #0F172A 0px, #0F172A 2px,
+        transparent 2px, transparent 4px,
+        #0F172A 4px, #0F172A 5px,
+        transparent 5px, transparent 8px,
+        #0F172A 8px, #0F172A 11px,
+        transparent 11px, transparent 13px
+      );
+    }
+
+    /* Audio Waveform Animation */
+    .wave-bar {
+      width: 4px;
+      height: 10px;
+      background-color: #1E8E5A;
+      border-radius: 9999px;
+      transition: height 0.2s ease;
+    }
+    .speaking .wave-bar {
+      animation: wavePulse 0.55s infinite ease-in-out alternate;
+    }
+    .speaking .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .speaking .wave-bar:nth-child(3) { animation-delay: 0.26s; }
+    .speaking .wave-bar:nth-child(4) { animation-delay: 0.38s; }
+    .speaking .wave-bar:nth-child(5) { animation-delay: 0.18s; }
+    @keyframes wavePulse {
+      0% { height: 7px; }
+      100% { height: 28px; }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-pxCanvas text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+  <!-- TOP ACADEMIC UTILITY BAR -->
+  <div class="bg-pxBlueDark text-white text-center py-2 px-4 text-xs sm:text-sm font-semibold tracking-wide border-b border-blue-900">
+    僅於電子化企業概論實習課報告使用
+  </div>
+
+  <!-- STICKY HEADER & NAVIGATION -->
+  <header class="bg-white shadow-sm sticky top-0 z-40 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-pxBlue flex items-center justify-center text-white font-black text-lg tracking-tight shrink-0 shadow-sm">
+          PX<span class="text-amber-400 text-xs font-extrabold ml-0.5">AI</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-black text-pxBlue tracking-tight">PX-AI 智慧零售整合平台</h1>
+            <span class="bg-pxBlueLight text-pxBlue text-xs font-bold px-2.5 py-0.5 rounded-md border border-blue-200">
+              僅於電子化企業概論實習課報告使用
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">智慧門市營運協作 × 消費者隱私治理 × 中小供應商零售媒體生態</p>
+        </div>
+      </div>
+
+      <!-- Accessible Font Size Switcher -->
+      <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 self-start lg:self-auto" role="group" aria-label="字體大小切換">
+        <span class="text-xs font-bold text-slate-600 px-2 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-pxBlue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7V4h16v3M9 20h6M12 4v16"/>
+          </svg>
+          字級顯示
+        </span>
+        <button onclick="setFontSize('normal')" id="btn-font-normal" class="font-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-pxBlue text-white shadow-sm transition cursor-pointer">
+          標準 16px
+        </button>
+        <button onclick="setFontSize('large')" id="btn-font-large" class="font-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">
+          放大 19px
+        </button>
+        <button onclick="setFontSize('xlarge')" id="btn-font-xlarge" class="font-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">
+          特大 22px
+        </button>
+      </div>
+    </div>
+
+    <!-- CLEAN TEXT-ONLY NAVIGATION TABS -->
+    <nav class="bg-pxBlue text-white border-t border-blue-900/50">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div class="flex overflow-x-auto no-scrollbar py-2 gap-1.5" id="nav-tabs">
+          <button onclick="switchTab('overview')" data-tab="overview" class="nav-tab active shrink-0 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 bg-white text-pxBlue shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>策略架構總覽</span>
+          </button>
+          <button onclick="switchTab('smartstore')" data-tab="smartstore" class="nav-tab shrink-0 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 text-blue-100 hover:bg-blue-800/70 transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>智慧門市與任務轉化</span>
+          </button>
+          <button onclick="switchTab('privacy')" data-tab="privacy" class="nav-tab shrink-0 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 text-blue-100 hover:bg-blue-800/70 transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <span>個資保護與自主控制</span>
+          </button>
+          <button onclick="switchTab('pricing')" data-tab="pricing" class="nav-tab shrink-0 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 text-blue-100 hover:bg-blue-800/70 transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <span>AI 動態折扣引擎</span>
+          </button>
+          <button onclick="switchTab('rmn')" data-tab="rmn" class="nav-tab shrink-0 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 text-blue-100 hover:bg-blue-800/70 transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>中小供應商自助式 RMN</span>
+          </button>
+          <button onclick="switchTab('agent')" data-tab="agent" class="nav-tab shrink-0 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 text-blue-100 hover:bg-blue-800/70 transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>門市 AI 語音助理</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-8">
+
+    <!-- =================================================================== -->
+    <!-- MODULE 1: 策略架構總覽                                              -->
+    <!-- =================================================================== -->
+    <section id="tab-overview" class="tab-panel space-y-8">
+      <!-- Interactive Strategic Architecture Blueprint -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+          <div>
+            <span class="inline-block text-xs font-extrabold tracking-wider text-pxGreen bg-pxGreenLight px-3 py-1 rounded-md border border-emerald-200">
+              系統規劃核心藍圖
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-pxBlue mt-2">導入 AI 的整體轉型策略架構</h2>
+            <p class="text-sm text-slate-600 mt-1">點擊下方任一策略支柱或核心目標，系統將自動標示關聯功能模組並引導至對應模擬介面。</p>
+          </div>
+          <div class="bg-slate-50 text-slate-700 px-4 py-3 rounded-xl text-xs font-bold border border-slate-200 flex items-center gap-2 shrink-0">
+            <svg class="w-4 h-4 text-pxBlue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>全台門市數位營運協作模型</span>
+          </div>
+        </div>
+
+        <!-- Interactive Pillar -> Outcome Diagram -->
+        <div class="mt-8 space-y-6">
+          <!-- Top Row: 3 Strategic Pillars -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Pillar 1 -->
+            <div onclick="highlightPillar(1)" id="pillar-card-1" class="pillar-card cursor-pointer bg-slate-50 hover:bg-pxBlueLight/50 border-2 border-slate-200 hover:border-pxBlue rounded-2xl p-5 flex flex-col justify-between transition">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-pxBlue bg-white px-2.5 py-1 rounded-md border border-slate-200">策略支柱一</span>
+                  <svg class="w-5 h-5 text-pxBlue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h3 class="text-xl font-black text-slate-900 mt-3">解決現有問題</h3>
+                <p class="text-sm text-slate-600 mt-2 leading-relaxed">改善實體門市人工貼標與資訊脫節痛點，將數據預測轉為明確任務，並建立透明合規的會員個資自主機制。</p>
+              </div>
+              <div class="mt-5 pt-3.5 border-t border-slate-200 flex flex-wrap gap-2">
+                <button onclick="event.stopPropagation(); switchTab('smartstore')" class="text-xs bg-white hover:bg-pxBlue hover:text-white text-pxBlue font-bold px-3 py-1.5 rounded-lg border border-slate-300 transition cursor-pointer">
+                  智慧門市與任務轉化
+                </button>
+                <button onclick="event.stopPropagation(); switchTab('privacy')" class="text-xs bg-white hover:bg-pxBlue hover:text-white text-pxBlue font-bold px-3 py-1.5 rounded-lg border border-slate-300 transition cursor-pointer">
+                  個資保護與自主控制
+                </button>
+              </div>
+            </div>
+
+            <!-- Pillar 2 -->
+            <div onclick="highlightPillar(2)" id="pillar-card-2" class="pillar-card cursor-pointer bg-slate-50 hover:bg-pxAmberLight/40 border-2 border-slate-200 hover:border-pxAmber rounded-2xl p-5 flex flex-col justify-between transition">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-pxAmber bg-white px-2.5 py-1 rounded-md border border-slate-200">策略支柱二</span>
+                  <svg class="w-5 h-5 text-pxAmber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                </div>
+                <h3 class="text-xl font-black text-slate-900 mt-3">嘗試突破瓶頸</h3>
+                <p class="text-sm text-slate-600 mt-2 leading-relaxed">結合效期、庫存與天氣進行生鮮動態折扣定價，並推出低門檻自助式廣告平台，賦能中小型供應商。</p>
+              </div>
+              <div class="mt-5 pt-3.5 border-t border-slate-200 flex flex-wrap gap-2">
+                <button onclick="event.stopPropagation(); switchTab('pricing')" class="text-xs bg-white hover:bg-pxBlue hover:text-white text-pxBlue font-bold px-3 py-1.5 rounded-lg border border-slate-300 transition cursor-pointer">
+                  AI 動態折扣引擎
+                </button>
+                <button onclick="event.stopPropagation(); switchTab('rmn')" class="text-xs bg-white hover:bg-pxBlue hover:text-white text-pxBlue font-bold px-3 py-1.5 rounded-lg border border-slate-300 transition cursor-pointer">
+                  中小供應商自助式 RMN
+                </button>
+              </div>
+            </div>
+
+            <!-- Pillar 3 -->
+            <div onclick="highlightPillar(3)" id="pillar-card-3" class="pillar-card cursor-pointer bg-slate-50 hover:bg-pxGreenLight/50 border-2 border-slate-200 hover:border-pxGreen rounded-2xl p-5 flex flex-col justify-between transition">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-pxGreen bg-white px-2.5 py-1 rounded-md border border-slate-200">策略支柱三</span>
+                  <svg class="w-5 h-5 text-pxGreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                </div>
+                <h3 class="text-xl font-black text-slate-900 mt-3">增加全新功能</h3>
+                <p class="text-sm text-slate-600 mt-2 leading-relaxed">導入支援多語系語音、超大字體與步驟化 SOP 引導的門市操作助理，降低跨世代與新住民員工負擔。</p>
+              </div>
+              <div class="mt-5 pt-3.5 border-t border-slate-200 flex flex-wrap gap-2">
+                <button onclick="event.stopPropagation(); switchTab('agent')" class="text-xs bg-white hover:bg-pxBlue hover:text-white text-pxBlue font-bold px-3 py-1.5 rounded-lg border border-slate-300 transition cursor-pointer">
+                  門市 AI 語音助理
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Convergence Connector -->
+          <div class="flex items-center justify-center gap-4 py-1 text-slate-400">
+            <div class="h-px bg-slate-200 flex-grow max-w-[140px]"></div>
+            <svg class="w-5 h-5 text-pxBlue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+            <span class="text-xs font-extrabold tracking-widest text-slate-500">匯聚兩大核心價值目標</span>
+            <svg class="w-5 h-5 text-pxBlue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+            <div class="h-px bg-slate-200 flex-grow max-w-[140px]"></div>
+          </div>
+
+          <!-- Bottom Row: 2 Core Outcomes -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            <div onclick="switchTab('smartstore')" class="cursor-pointer bg-pxGreen hover:bg-emerald-700 text-white rounded-2xl p-6 shadow-sm transition flex items-start gap-4">
+              <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </div>
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">核心目標一</span>
+                <h4 class="text-xl font-black mt-0.5">智慧門市</h4>
+                <p class="text-sm text-emerald-50 mt-1.5 leading-relaxed">電子價卡中央秒級同步、AI 預測轉化為具體派工任務、多語系語音 SOP 輔助，全面減輕門市一線負荷。</p>
+              </div>
+            </div>
+
+            <div onclick="switchTab('privacy')" class="cursor-pointer bg-pxBlue hover:bg-pxBlueDark text-white rounded-2xl p-6 shadow-sm transition flex items-start gap-4">
+              <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              </div>
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-200">核心目標二</span>
+                <h4 class="text-xl font-black mt-0.5">對消費者及供應商的保障</h4>
+                <p class="text-sm text-blue-100 mt-1.5 leading-relaxed">遵循《個人資料保護法》落實最小化蒐集與匿名分析，並打造普惠透明的中小供應商自助廣告生態。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Card Retail Pain-Point & Solution Comparison Grid -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="text-xl font-black text-pxBlue">零售營運現況痛點與 PX-AI 解決方案對照</h3>
+          <span class="text-xs text-slate-500">點擊各卡片右下按鈕可直接進入互動模組</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Pain Point 1 -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="bg-pxBlueLight text-pxBlue text-xs font-extrabold px-2.5 py-1 rounded-md">門市營運與價卡管理</span>
+                <span class="text-xs font-bold text-slate-400">問題一</span>
+              </div>
+              <h4 class="text-lg font-black text-slate-900 mt-3">實體門市人工換價與任務脫節</h4>
+              <div class="mt-3.5 space-y-2.5 text-sm">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <span class="text-xs font-extrabold text-red-700 block mb-0.5">現況瓶頸</span>
+                  <p class="text-slate-700">促銷換檔時店員需逐排巡檢更換紙本標籤，且後台銷售預測數據未能直接轉化為可執行的門市作業指令。</p>
+                </div>
+                <div class="bg-pxGreenLight/60 p-3 rounded-xl border border-emerald-200">
+                  <span class="text-xs font-extrabold text-pxGreen block mb-0.5">PX-AI 轉型方案</span>
+                  <p class="text-slate-800">整合氣象、客流與庫存訊號自動產生優先級任務清單，並透過電子價卡一鍵完成全店變價同步。</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+              <button onclick="switchTab('smartstore')" class="text-xs font-extrabold text-pxBlue hover:text-pxBlueDark flex items-center gap-1 cursor-pointer">
+                <span>前往智慧門市與任務轉化</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pain Point 2 -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="bg-pxGreenLight text-pxGreen text-xs font-extrabold px-2.5 py-1 rounded-md">數據合規與會員信任</span>
+                <span class="text-xs font-bold text-slate-400">問題二</span>
+              </div>
+              <h4 class="text-lg font-black text-slate-900 mt-3">會員個資疑慮與法規合規</h4>
+              <div class="mt-3.5 space-y-2.5 text-sm">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <span class="text-xs font-extrabold text-red-700 block mb-0.5">現況瓶頸</span>
+                  <p class="text-slate-700">傳統會員條款籠統且缺乏細分開關，消費者難以掌握消費軌跡如何被用於精準行銷或跨品牌分析。</p>
+                </div>
+                <div class="bg-pxGreenLight/60 p-3 rounded-xl border border-emerald-200">
+                  <span class="text-xs font-extrabold text-pxGreen block mb-0.5">PX-AI 轉型方案</span>
+                  <p class="text-slate-800">依據《個人資料保護法》建立會員自主控制中心、白話條款揭露，並強制執行去識別化群體分析。</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+              <button onclick="switchTab('privacy')" class="text-xs font-extrabold text-pxBlue hover:text-pxBlueDark flex items-center gap-1 cursor-pointer">
+                <span>前往個資保護與自主控制</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pain Point 3 -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="bg-pxAmberLight text-pxAmber text-xs font-extrabold px-2.5 py-1 rounded-md">生鮮惜食與動態定價</span>
+                <span class="text-xs font-bold text-slate-400">問題三</span>
+              </div>
+              <h4 class="text-lg font-black text-slate-900 mt-3">即期鮮食報廢與人工貼標耗時</h4>
+              <div class="mt-3.5 space-y-2.5 text-sm">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <span class="text-xs font-extrabold text-red-700 block mb-0.5">現況瓶頸</span>
+                  <p class="text-slate-700">固定時段固定折數無法反映即時天氣與庫存變化，且人工列印黏貼折扣貼紙容易在尖峰時段遺漏。</p>
+                </div>
+                <div class="bg-pxGreenLight/60 p-3 rounded-xl border border-emerald-200">
+                  <span class="text-xs font-extrabold text-pxGreen block mb-0.5">PX-AI 轉型方案</span>
+                  <p class="text-slate-800">即時運算剩餘效期、庫存水位、客流與天氣，自動算出最佳折扣並直接推播刷新電子價卡。</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+              <button onclick="switchTab('pricing')" class="text-xs font-extrabold text-pxBlue hover:text-pxBlueDark flex items-center gap-1 cursor-pointer">
+                <span>前往 AI 動態折扣引擎</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pain Point 4 -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="bg-pxBlueLight text-pxBlue text-xs font-extrabold px-2.5 py-1 rounded-md">零售媒體聯播網 (RMN)</span>
+                <span class="text-xs font-bold text-slate-400">問題四</span>
+              </div>
+              <h4 class="text-lg font-black text-slate-900 mt-3">中小型供應商難以負擔高門檻零售媒體廣告</h4>
+              <div class="mt-3.5 space-y-2.5 text-sm">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <span class="text-xs font-extrabold text-red-700 block mb-0.5">現況瓶頸</span>
+                  <p class="text-slate-700">傳統零售廣告檔期預算動輒數十萬元且需專人洽談，在地小農與中小型品牌缺乏自助投放與成效檢視管道。</p>
+                </div>
+                <div class="bg-pxGreenLight/60 p-3 rounded-xl border border-emerald-200">
+                  <span class="text-xs font-extrabold text-pxGreen block mb-0.5">PX-AI 轉型方案</span>
+                  <p class="text-slate-800">推出一個月期彈性自助式廣告後台，支援低預算精準區域投放、即時 App 版位預覽與轉換數據報表。</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+              <button onclick="switchTab('rmn')" class="text-xs font-extrabold text-pxBlue hover:text-pxBlueDark flex items-center gap-1 cursor-pointer">
+                <span>前往中小供應商自助式 RMN</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 2: 智慧門市與任務轉化                                        -->
+    <!-- =================================================================== -->
+    <section id="tab-smartstore" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-xs font-extrabold text-pxBlue bg-pxBlueLight px-3 py-1 rounded-md">智慧門市營運協作</span>
+          <h2 class="text-2xl font-black text-pxBlue mt-1.5">智慧門市與任務轉化</h2>
+        </div>
+
+        <!-- Interactive Store Scenario Selector -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm" role="group" aria-label="門市時段情境切換">
+          <button onclick="setStoreScenario('offpeak')" data-scenario="offpeak" class="scenario-btn active px-3.5 py-2 rounded-lg text-xs font-extrabold bg-pxBlue text-white transition cursor-pointer">
+            平日離峰時段 10:30
+          </button>
+          <button onclick="setStoreScenario('rainy')" data-scenario="rainy" class="scenario-btn px-3.5 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+            週末午後雷陣雨 14:15
+          </button>
+          <button onclick="setStoreScenario('rush')" data-scenario="rush" class="scenario-btn px-3.5 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+            下班生鮮尖峰 17:45
+          </button>
+        </div>
+      </div>
+
+      <!-- Top Grid: Environmental Signals + Actionable Staff Tasks -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Multi-Source Store Signals -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-black text-pxBlue">門市即時營運訊號彙整</h3>
+              <span id="scenario-badge" class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md tabular-nums">10:30 即時監測</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">系統整合氣象預報、POS 客流預測與冷藏庫存水位：</p>
+
+            <div class="mt-4 space-y-3" id="store-signals-container">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 tabular-nums">
+            <span>資料更新頻率：每 15 分鐘</span>
+            <span class="font-bold text-pxBlue">示範門市：中和景安店</span>
+          </div>
+        </div>
+
+        <!-- Right: Prioritized Checkable Staff SOP Tasks -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-black text-pxBlue">轉預測為具體執行任務清單</h3>
+              <p class="text-xs text-slate-500">點擊任務卡片即可勾選完成狀態，即時更新班表執行率</p>
+            </div>
+            <div class="text-right tabular-nums">
+              <span class="text-xs font-bold text-slate-500">任務完成率：</span>
+              <span id="task-progress-text" class="text-lg font-black text-pxGreen">25% (1/4)</span>
+            </div>
+          </div>
+
+          <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden my-4">
+            <div id="task-progress-bar" class="bg-pxGreen h-full transition-all duration-300 rounded-full" style="width: 25%"></div>
+          </div>
+
+          <div id="store-task-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Card: 6 Realistic Electronic Shelf Labels (ESL) -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h3 class="text-xl font-black text-pxBlue">電子價卡中央無線變價同步</h3>
+              <span class="bg-pxGreenLight text-pxGreen text-xs font-bold px-2.5 py-0.5 rounded-md border border-emerald-200">
+                2.4GHz 低功耗雙向通訊
+              </span>
+            </div>
+            <p class="text-sm text-slate-600 mt-1">中央系統一鍵推播促銷檔期與動態價格，省去人工列印與逐排抽換紙本價卡工時。</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="syncAllESL()" id="btn-sync-esl" class="bg-pxBlue hover:bg-pxBlueDark text-white font-bold px-5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 text-sm cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              <span>一鍵同步全店電子價卡</span>
+            </button>
+            <button onclick="resetESL()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm transition cursor-pointer">
+              重設原價
+            </button>
+          </div>
+        </div>
+
+        <!-- Efficiency Log Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-5 bg-slate-50 p-4 rounded-xl border border-slate-200 tabular-nums">
+          <div>
+            <div class="text-xs text-slate-500 font-bold">傳統紙本人工抽換</div>
+            <div class="font-black text-slate-800 mt-0.5">平均耗時 <span class="text-red-600">45 分鐘</span> / 檔期</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 font-bold">電子價卡中央同步</div>
+            <div class="font-black text-pxGreen mt-0.5" id="esl-sync-stat">待機中（單次全店刷新僅需 1.2 秒）</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 font-bold">節省門市工時效益</div>
+            <div class="font-black text-pxBlue mt-0.5" id="esl-saved-stat">每次變價節省 97% 人工時間</div>
+          </div>
+        </div>
+
+        <!-- 6 Realistic ESL Hardware Cards -->
+        <div id="esl-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 3: 個資保護與自主控制                                        -->
+    <!-- =================================================================== -->
+    <section id="tab-privacy" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-extrabold text-pxGreen bg-pxGreenLight px-3 py-1 rounded-md">消費者數據治理</span>
+          <h2 class="text-2xl font-black text-pxBlue mt-1.5">個資保護與自主控制</h2>
+        </div>
+        <div class="text-xs font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200">
+          資料來源：全國法規資料庫《個人資料保護法》
+        </div>
+      </div>
+
+      <!-- Top Row: 4 Member Privacy Toggles + Data Minimization Meter -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: 4 Granular Privacy Toggles -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg font-black text-pxBlue">會員自訂行銷與數據授權設定</h3>
+            <p class="text-xs text-slate-500 mt-1">會員可獨立開關各項數據用途，關閉行銷授權仍可正常使用 PX Pay 結帳與累點功能。</p>
+          </div>
+
+          <div class="space-y-3">
+            <!-- Toggle 1 -->
+            <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200 gap-4">
+              <div>
+                <div class="font-extrabold text-slate-900">個人化商品推薦</div>
+                <div class="text-xs text-slate-600 mt-0.5">依據近期常購品類於 App 首頁提供商品與食譜搭配建議</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" checked class="sr-only peer privacy-toggle" onchange="updatePrivacyDashboard()">
+                <div class="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-pxGreen"></div>
+              </label>
+            </div>
+
+            <!-- Toggle 2 -->
+            <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200 gap-4">
+              <div>
+                <div class="font-extrabold text-slate-900">跨通路行銷訊息推播</div>
+                <div class="text-xs text-slate-600 mt-0.5">接收全聯實體門市檔期優惠券與小時達生鮮限時折扣通知</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" checked class="sr-only peer privacy-toggle" onchange="updatePrivacyDashboard()">
+                <div class="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-pxGreen"></div>
+              </label>
+            </div>
+
+            <!-- Toggle 3 -->
+            <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200 gap-4">
+              <div>
+                <div class="font-extrabold text-slate-900">消費行為統計分析</div>
+                <div class="text-xs text-slate-600 mt-0.5">納入去識別化群體購買趨勢統計，協助門市優化生鮮備貨量</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" class="sr-only peer privacy-toggle" onchange="updatePrivacyDashboard()">
+                <div class="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-pxGreen"></div>
+              </label>
+            </div>
+
+            <!-- Toggle 4 -->
+            <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200 gap-4">
+              <div>
+                <div class="font-extrabold text-slate-900">第三方品牌聯合行銷</div>
+                <div class="text-xs text-slate-600 mt-0.5">僅以匿名群體興趣標籤接收合作品牌專屬折價券（不提供個人聯絡資訊）</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" class="sr-only peer privacy-toggle" onchange="updatePrivacyDashboard()">
+                <div class="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-pxGreen"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Data Minimization Compliance Meter -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-black text-pxBlue">資料最小化合規指標</h3>
+            <p class="text-xs text-slate-500 mt-1">落實個資法比例原則，系統僅存取維持必要服務與已授權項目的最少欄位：</p>
+
+            <div class="my-5 bg-slate-50 rounded-2xl p-5 border border-slate-200 text-center tabular-nums">
+              <div class="text-xs font-bold text-slate-500">目前資料蒐集比例</div>
+              <div id="privacy-score-val" class="text-4xl font-black text-pxBlue mt-1">60%</div>
+              <div id="privacy-level-badge" class="inline-block mt-2 px-3 py-1 rounded-md text-xs font-extrabold bg-pxBlueLight text-pxBlue">
+                均衡隱私模式（基礎服務＋2項自選授權）
+              </div>
+              <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mt-4">
+                <div id="privacy-meter-bar" class="bg-pxBlue h-full transition-all duration-300" style="width: 60%"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <div class="font-bold text-slate-700">目前實際啟用之資料欄位：</div>
+              <div id="privacy-fields-list" class="flex flex-wrap gap-1.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <button onclick="revokeAllConsent()" class="w-full bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-300 hover:border-red-200 font-bold py-2.5 px-4 rounded-xl text-xs transition cursor-pointer">
+              一鍵撤回所有行銷授權（僅保留基礎結帳）
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Live Comparison: Raw PII vs De-identified Packet -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h3 class="text-lg font-black text-pxBlue">廣告系統去識別化隔離處理對照</h3>
+            <p class="text-xs text-slate-500">會員個人識別資訊嚴格隔離於內部加密資料庫，廣告分析端僅接收無法反推個人身分的匿名群體標籤。</p>
+          </div>
+          <button onclick="simulateAnonymization()" class="bg-pxBlue hover:bg-pxBlueDark text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0 cursor-pointer">
+            切換下一筆測試樣本
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-center mt-5">
+          <!-- Left: Raw Member Record -->
+          <div class="lg:col-span-5 bg-slate-50 border-2 border-slate-300 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="bg-slate-800 text-white text-xs font-bold px-2.5 py-0.5 rounded">原始消費紀錄（會員端加密隔離）</span>
+              <span class="text-xs font-bold text-slate-500">不對外傳輸</span>
+            </div>
+            <div id="raw-pii-box" class="space-y-1.5 text-xs font-mono text-slate-800">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Center Arrow -->
+          <div class="lg:col-span-1 flex flex-col items-center justify-center text-center py-2">
+            <div class="w-9 h-9 rounded-full bg-pxBlueLight text-pxBlue border border-blue-200 flex items-center justify-center">
+              <svg class="w-4 h-4 hidden lg:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              <svg class="w-4 h-4 lg:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+            </div>
+            <span class="text-[11px] font-extrabold text-pxBlue mt-1">單向雜湊<br>群體聚合</span>
+          </div>
+
+          <!-- Right: De-identified Packet -->
+          <div class="lg:col-span-5 bg-pxGreenLight/60 border-2 border-pxGreen rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="bg-pxGreen text-white text-xs font-bold px-2.5 py-0.5 rounded">廣告系統接收之去識別化聚合封包</span>
+              <span class="text-xs font-bold text-pxGreen">無姓名 / 電話 / 卡號</span>
+            </div>
+            <div id="anon-pii-box" class="space-y-1.5 text-xs font-mono text-slate-800">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plain-Language Terms Table -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h3 class="text-lg font-black text-pxBlue">清楚定義使用條款：白話文個資利用說明表</h3>
+        <p class="text-xs text-slate-500 mt-0.5 mb-4">以簡明表格揭露各類資料蒐集範圍、用途與銷毀時程，提升會員知情權。</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-pxBlue text-white">
+                <th class="p-3 rounded-tl-xl font-bold">資料類別</th>
+                <th class="p-3 font-bold">具體蒐集項目</th>
+                <th class="p-3 font-bold">明確使用目的</th>
+                <th class="p-3 rounded-tr-xl font-bold">保存期限與銷毀機制</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-bold text-pxBlue">會員基礎識別</td>
+                <td class="p-3">手機號碼（單向雜湊儲存）</td>
+                <td class="p-3">福利點數累計、電子發票載具歸戶</td>
+                <td class="p-3">會員終止服務後 30 日內自動去識別化銷毀</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-bold text-pxBlue">門市交易紀錄</td>
+                <td class="p-3">購買品項、時段與門市別（不含姓名）</td>
+                <td class="p-3">門市生鮮備貨預測、個人化商品推薦</td>
+                <td class="p-3">依法定年限保存後自動轉為匿名統計數據</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-bold text-pxGreen">RMN 廣告群體標籤</td>
+                <td class="p-3">聚合群體消費傾向（如：生鮮自煮家庭客）</td>
+                <td class="p-3">提供供應商投放精準廣告與檢視聚合轉換成效</td>
+                <td class="p-3">每 90 日動態更新覆蓋，不保留個人歷史軌跡</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 4: AI 動態折扣引擎                                           -->
+    <!-- =================================================================== -->
+    <section id="tab-pricing" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-extrabold text-pxAmber bg-pxAmberLight px-3 py-1 rounded-md">生鮮惜食與自動化定價</span>
+          <h2 class="text-2xl font-black text-pxBlue mt-1.5">AI 動態折扣引擎</h2>
+        </div>
+        <div class="text-xs font-bold text-slate-600 bg-white px-3.5 py-2 rounded-xl border border-slate-200">
+          即時運算折數 × 自動刷新電子價卡
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Controls: 4 Real-time Parameters -->
+        <div class="lg:col-span-6 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+          <h3 class="text-lg font-black text-pxBlue">設定生鮮商品與門市即時參數</h3>
+
+          <!-- Product Selector -->
+          <div>
+            <label for="dp-product" class="block text-sm font-extrabold text-slate-700 mb-1.5">選擇生鮮 / 烘焙品項</label>
+            <select id="dp-product" onchange="recalculateDynamicPricing()" class="w-full bg-slate-50 border border-slate-300 focus:border-pxBlue rounded-xl p-3 font-bold text-slate-800 outline-none">
+              <option value="chicken" data-name="國產冷藏去骨雞腿排 (300g)" data-price="129" data-sku="SKU-20481">國產冷藏去骨雞腿排 (300g) — 原價 NT$ 129</option>
+              <option value="veggie" data-name="產銷履歷有機青江菜 (250g)" data-price="45" data-sku="SKU-10932">產銷履歷有機青江菜 (250g) — 原價 NT$ 45</option>
+              <option value="milk" data-name="台灣牧場無調整鮮乳 (936ml)" data-price="92" data-sku="SKU-30815">台灣牧場無調整鮮乳 (936ml) — 原價 NT$ 92</option>
+              <option value="bread" data-name="現烤北海道牛奶吐司 (6片裝)" data-price="58" data-sku="SKU-50119">現烤北海道牛奶吐司 (6片裝) — 原價 NT$ 58</option>
+            </select>
+          </div>
+
+          <!-- Remaining Shelf-Life Hours Slider (1 to 24 hours) -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="dp-hours" class="text-sm font-extrabold text-slate-700">距離有效期限剩餘時數</label>
+              <span id="dp-hours-display" class="bg-pxBlue text-white text-xs font-black px-3 py-1 rounded-md tabular-nums">8 小時</span>
+            </div>
+            <input type="range" id="dp-hours" min="1" max="24" value="8" oninput="recalculateDynamicPricing()" class="w-full accent-pxBlue cursor-pointer h-2 bg-slate-200 rounded-lg">
+            <div class="flex justify-between text-xs text-slate-500 mt-1 tabular-nums">
+              <span>1 小時（即將到期）</span>
+              <span>12 小時（當日午後）</span>
+              <span>24 小時（隔日到期）</span>
+            </div>
+          </div>
+
+          <!-- Remaining Inventory Slider (2 to 60 units) -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="dp-inventory" class="text-sm font-extrabold text-slate-700">目前貨架剩餘庫存數量</label>
+              <span id="dp-inventory-display" class="bg-slate-800 text-white text-xs font-black px-3 py-1 rounded-md tabular-nums">28 件</span>
+            </div>
+            <input type="range" id="dp-inventory" min="2" max="60" value="28" oninput="recalculateDynamicPricing()" class="w-full accent-pxBlue cursor-pointer h-2 bg-slate-200 rounded-lg">
+            <div class="flex justify-between text-xs text-slate-500 mt-1 tabular-nums">
+              <span>2 件（低庫存）</span>
+              <span>30 件（中水位）</span>
+              <span>60 件（高庫存壓力）</span>
+            </div>
+          </div>
+
+          <!-- Store Foot Traffic Selector -->
+          <div>
+            <label class="block text-sm font-extrabold text-slate-700 mb-1.5">目前門市來客流量</label>
+            <div class="grid grid-cols-3 gap-2.5" id="dp-traffic-group">
+              <button type="button" onclick="setTrafficLevel('low')" data-traffic="low" class="traffic-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 font-bold text-sm text-slate-700 hover:border-pxBlue transition cursor-pointer">
+                低客流
+              </button>
+              <button type="button" onclick="setTrafficLevel('medium')" data-traffic="medium" class="traffic-btn active py-2.5 px-3 rounded-xl border-2 border-pxBlue bg-pxBlueLight font-extrabold text-sm text-pxBlue transition cursor-pointer">
+                中客流
+              </button>
+              <button type="button" onclick="setTrafficLevel('high')" data-traffic="high" class="traffic-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 font-bold text-sm text-slate-700 hover:border-pxBlue transition cursor-pointer">
+                高客流
+              </button>
+            </div>
+          </div>
+
+          <!-- Weather Condition Selector -->
+          <div>
+            <label for="dp-weather" class="block text-sm font-extrabold text-slate-700 mb-1.5">外部即時天氣狀況</label>
+            <select id="dp-weather" onchange="recalculateDynamicPricing()" class="w-full bg-slate-50 border border-slate-300 focus:border-pxBlue rounded-xl p-3 font-bold text-slate-800 outline-none">
+              <option value="sunny">晴朗（正常步行與騎車採買人流）</option>
+              <option value="rainy" selected>陰雨（外出意願下降，需提高價格誘因）</option>
+              <option value="typhoon">颱風豪雨前夕（防颱囤貨需求強勁）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Right Output: Pricing Metrics + Large Realistic E-Ink ESL -->
+        <div class="lg:col-span-6 space-y-6">
+          <!-- Decision Metrics Card -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-black text-pxBlue">動態定價演算結果與減廢效益</h3>
+              <span id="dp-discount-badge" class="bg-pxAmber text-white font-black px-3.5 py-1 rounded-md text-sm tabular-nums">
+                建議 7 折
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center tabular-nums">
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500 font-bold">預估售罄機率</div>
+                <div id="dp-sellthrough" class="text-xl font-black text-pxGreen mt-0.5">92%</div>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500 font-bold">預估減少報廢</div>
+                <div id="dp-waste-saved" class="text-xl font-black text-pxBlue mt-0.5">26 件</div>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500 font-bold">挽回生鮮營收</div>
+                <div id="dp-revenue-saved" class="text-xl font-black text-pxAmber mt-0.5">NT$ 2,340</div>
+              </div>
+            </div>
+
+            <div id="dp-ai-reason" class="p-3.5 bg-pxBlueLight/70 border border-blue-200 rounded-xl text-xs text-pxBlue font-medium leading-relaxed">
+              決策說明：距離有效期限剩餘 8 小時且庫存達 28 件，加上外部陰雨影響客流，系統自動調整為 7 折優惠並同步推播至電子價卡。
+            </div>
+          </div>
+
+          <!-- Large Realistic E-Ink Fresh Food Discount Price Tag -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold text-slate-500 tracking-wider">惜食動態電子價卡即時顯示預覽</span>
+              <span class="text-xs font-bold text-pxGreen flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-pxGreen"></span> 中央價卡已自動更新
+              </span>
+            </div>
+
+            <div class="esl-bezel">
+              <div id="dp-esl-device" class="esl-screen p-5 text-slate-900">
+                <div class="flex justify-between items-start border-b-2 border-slate-800 pb-2.5">
+                  <div>
+                    <span id="dp-esl-tag" class="bg-red-700 text-white text-xs font-black px-2.5 py-0.5 rounded">惜食動態特價 · 7 折</span>
+                    <h4 id="dp-esl-name" class="text-xl font-black mt-1.5 text-slate-900">國產冷藏去骨雞腿排 (300g)</h4>
+                  </div>
+                  <div class="text-right text-xs font-mono tabular-nums">
+                    <div id="dp-esl-sku" class="font-bold">SKU-20481</div>
+                    <div class="text-emerald-800 font-bold mt-0.5">通訊正常 · 電量 96%</div>
+                  </div>
+                </div>
+
+                <div class="flex items-end justify-between mt-4 tabular-nums">
+                  <div>
+                    <div class="text-xs font-bold text-slate-600">原價：<span id="dp-esl-orig" class="line-through">NT$ 129</span></div>
+                    <div id="dp-esl-countdown" class="text-xs font-extrabold text-red-700 mt-1">距離效期倒數：08 小時 00 分</div>
+                    <div class="barcode-strip w-36 mt-2.5"></div>
+                  </div>
+                  <div class="text-right">
+                    <div id="dp-esl-discount-label" class="text-xs font-black text-red-700 mb-0.5">現省 NT$ 39</div>
+                    <span class="text-lg font-black text-red-700 mr-1">NT$</span>
+                    <span id="dp-esl-price" class="text-5xl font-black text-red-700 tracking-tighter">90</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 5: 中小供應商自助式 RMN (1-MONTH PLANS + AUTHENTIC PX PAY UI) -->
+    <!-- =================================================================== -->
+    <section id="tab-rmn" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-extrabold text-pxBlue bg-pxBlueLight px-3 py-1 rounded-md">零售媒體聯播網 (RMN)</span>
+          <h2 class="text-2xl font-black text-pxBlue mt-1.5">中小供應商自助式 RMN</h2>
+        </div>
+        <div class="text-xs font-bold text-pxGreen bg-pxGreenLight px-3.5 py-2 rounded-xl border border-emerald-200">
+          一個月期（30天）彈性方案 × 降低中小企業廣告門檻
+        </div>
+      </div>
+
+      <!-- Step 1: Three 1-Month SME Plans -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-black text-pxBlue">選擇一個月期（30天）自助式廣告方案</h3>
+          <span class="text-xs text-slate-500 font-bold">所有方案皆採 30 天月結制，免綁長年約</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 tabular-nums" id="rmn-plans">
+          <!-- Plan 1 -->
+          <div onclick="selectRmnPlan('basic')" data-plan="basic" class="rmn-plan-card active cursor-pointer bg-white rounded-2xl p-5 border-2 border-pxBlue shadow-sm transition flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center">
+                <span class="bg-pxGreenLight text-pxGreen text-xs font-extrabold px-2.5 py-1 rounded-md">在地小農起步</span>
+                <span class="plan-indicator w-5 h-5 rounded-full bg-pxBlue text-white flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+              </div>
+              <h4 class="text-lg font-black text-slate-900 mt-2.5">基礎入門方案</h4>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-2xl font-black text-pxBlue">NT$ 4,500</span>
+                <span class="text-xs font-bold text-slate-500">/ 月（30天期）</span>
+              </div>
+              <ul class="mt-3.5 space-y-2 text-xs text-slate-700">
+                <li class="flex items-start gap-2">
+                  <span class="text-pxGreen font-black">•</span>
+                  <span>單一區域門市推播（指定生活圈 25 店）</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-pxGreen font-black">•</span>
+                  <span>基礎曝光與點擊報表（30天累計數據）</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-pxGreen font-black">•</span>
+                  <span>自助圖文上架與標準商品版型套用</span>
+                </li>
+              </ul>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-pxBlue">
+              預估月曝光：18,000 – 24,000 次
+            </div>
+          </div>
+
+          <!-- Plan 2 -->
+          <div onclick="selectRmnPlan('growth')" data-plan="growth" class="rmn-plan-card cursor-pointer bg-white rounded-2xl p-5 border-2 border-slate-200 hover:border-pxBlue transition flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center">
+                <span class="bg-pxAmberLight text-pxAmber text-xs font-extrabold px-2.5 py-1 rounded-md">最受中小品牌歡迎</span>
+                <span class="plan-indicator w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+              </div>
+              <h4 class="text-lg font-black text-slate-900 mt-2.5">成長精選方案</h4>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-2xl font-black text-pxBlue">NT$ 12,000</span>
+                <span class="text-xs font-bold text-slate-500">/ 月（30天期）</span>
+              </div>
+              <ul class="mt-3.5 space-y-2 text-xs text-slate-700">
+                <li class="flex items-start gap-2">
+                  <span class="text-pxGreen font-black">•</span>
+                  <span>跨縣市商圈精準投放（雙北 / 台中 / 高雄自選）</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-pxGreen font-black">•</span>
+                  <span>App 首頁輪播與生鮮分類頁雙版位曝光</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-pxGreen font-black">•</span>
+                  <span>去識別化客群輪廓分析（K-匿名群體報表）</span>
+                </li>
+              </ul>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-pxBlue">
+              預估月曝光：55,000 – 72,000 次
+            </div>
+          </div>
+
+          <!-- Plan 3 -->
+          <div onclick="selectRmnPlan('flagship')" data-plan="flagship" class="rmn-plan-card cursor-pointer bg-white rounded-2xl p-5 border-2 border-slate-200 hover:border-pxBlue transition flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center">
+                <span class="bg-pxBlueLight text-pxBlue text-xs font-extrabold px-2.5 py-1 rounded-md">全通路檔期衝刺</span>
+                <span class="plan-indicator w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+              </div>
+              <h4 class="text-lg font-black text-slate-900 mt-2.5">品牌衝刺方案</h4>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-2xl font-black text-pxBlue">NT$ 28,000</span>
+                <span class="text-xs font-bold text-slate-500">/ 月（30天期）</span>
+              </div>
+              <ul class="mt-3.5 space-y-2 text-xs text-slate-700">
+                <li class="flex items-start gap-2">
+                  <span class="text-pxGreen font-black">•</span>
+                  <span>全通路黃金版位輪播（全台門市生活圈覆蓋）</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-pxGreen font-black">•</span>
+                  <span>結帳完成頁專屬優惠券自動聯動發放</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-pxGreen font-black">•</span>
+                  <span>即時轉換歸因報表（瀏覽至門市結帳追蹤）</span>
+                </li>
+              </ul>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-pxBlue">
+              預估月曝光：145,000 – 190,000 次
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Self-Serve Ad Builder + Authentic PX Pay App Live Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Self-Serve Ad Builder (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <div>
+              <h3 class="text-lg font-black text-pxBlue">自助式廣告內容與版位設定</h3>
+              <p class="text-xs text-slate-500 mt-0.5">右側 PX Pay 消費者端介面將即時同步反映您的編輯與版位切換</p>
+            </div>
+            <span class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">30天月期檔期</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="rmn-brand" class="block text-xs font-extrabold text-slate-700 mb-1">供應商 / 品牌名稱</label>
+              <input type="text" id="rmn-brand" value="雲林小農鮮乳坊" oninput="updateRmnPreview()" class="w-full bg-slate-50 border border-slate-300 focus:border-pxBlue rounded-xl p-2.5 text-sm font-bold text-slate-900 outline-none">
+            </div>
+            <div>
+              <label for="rmn-promo-tag" class="block text-xs font-extrabold text-slate-700 mb-1">促銷優惠標籤</label>
+              <input type="text" id="rmn-promo-tag" value="限時單瓶 85 折" oninput="updateRmnPreview()" class="w-full bg-slate-50 border border-slate-300 focus:border-pxBlue rounded-xl p-2.5 text-sm font-bold text-slate-900 outline-none">
+            </div>
+          </div>
+
+          <div>
+            <label for="rmn-headline" class="block text-xs font-extrabold text-slate-700 mb-1">主推商品標題</label>
+            <input type="text" id="rmn-headline" value="產地直送無調整鮮乳 936ml" oninput="updateRmnPreview()" class="w-full bg-slate-50 border border-slate-300 focus:border-pxBlue rounded-xl p-2.5 text-sm font-bold text-slate-900 outline-none">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="rmn-price" class="block text-xs font-extrabold text-slate-700 mb-1">活動促銷價（選填顯示）</label>
+              <input type="text" id="rmn-price" value="NT$ 78" oninput="updateRmnPreview()" class="w-full bg-slate-50 border border-slate-300 focus:border-pxBlue rounded-xl p-2.5 text-sm font-bold text-slate-900 outline-none tabular-nums">
+            </div>
+            <div>
+              <label for="rmn-audience" class="block text-xs font-extrabold text-slate-700 mb-1">去識別化目標受眾群組</label>
+              <select id="rmn-audience" onchange="updateRmnPreview()" class="w-full bg-slate-50 border border-slate-300 focus:border-pxBlue rounded-xl p-2.5 text-sm font-bold text-slate-900 outline-none">
+                <option value="生鮮常購家庭客層" selected>生鮮常購家庭客層</option>
+                <option value="健康早餐與乳品高頻客">健康早餐與乳品高頻客</option>
+                <option value="小資精省自煮上班族">小資精省自煮上班族</option>
+                <option value="銀髮養生樂活採買族">銀髮養生樂活採買族</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Placement Format Switcher -->
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-2">切換 PX Pay 消費者端曝光版位（即時預覽）</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="rmn-placement-group">
+              <button type="button" onclick="setRmnPlacement('home')" data-placement="home" class="placement-btn active py-2.5 px-3 rounded-xl border-2 border-pxBlue bg-pxBlueLight font-extrabold text-xs text-pxBlue transition cursor-pointer text-center">
+                App 首頁輪播橫幅
+              </button>
+              <button type="button" onclick="setRmnPlacement('category')" data-placement="category" class="placement-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 font-bold text-xs text-slate-700 hover:border-pxBlue transition cursor-pointer text-center">
+                生鮮分類頁置頂推薦
+              </button>
+              <button type="button" onclick="setRmnPlacement('checkout')" data-placement="checkout" class="placement-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 font-bold text-xs text-slate-700 hover:border-pxBlue transition cursor-pointer text-center">
+                結帳完成頁優惠推播
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="publishRmnCampaign()" class="w-full bg-pxGreen hover:bg-emerald-700 text-white font-black py-3 rounded-xl shadow-sm transition cursor-pointer text-sm">
+              確認 30 天期方案並模擬上架廣告
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Authentic PX Pay / 全聯小時達 Smartphone Frame Preview (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-3">
+            <span class="text-xs font-extrabold text-slate-600">PX Pay / 全聯小時達 消費者端實機預覽</span>
+            <span id="preview-placement-label" class="text-[11px] font-bold bg-pxBlueLight text-pxBlue px-2 py-0.5 rounded">App 首頁輪播橫幅</span>
+          </div>
+
+          <!-- Realistic Smartphone Bezel -->
+          <div class="w-full max-w-[330px] bg-slate-900 rounded-[2.4rem] p-3 shadow-xl border-4 border-slate-800">
+            <div class="bg-slate-100 rounded-[1.85rem] overflow-hidden flex flex-col">
+              <!-- Phone Status Bar -->
+              <div class="bg-pxBlue text-white px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-bold tabular-nums">
+                <span>22:26</span>
+                <div class="w-16 h-3.5 bg-slate-950 rounded-full"></div>
+                <div class="flex items-center gap-1.5">
+                  <span>5G</span>
+                  <div class="w-5 h-2.5 border border-white/80 rounded-sm p-0.5 flex items-center">
+                    <div class="bg-white h-full w-4/5"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PX Pay App Top Header & Store Selector -->
+              <div class="bg-pxBlue text-white px-3.5 pb-3 pt-1 space-y-2">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5 text-xs font-bold">
+                    <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span>中和景安店 · 小時達30分送達</span>
+                  </div>
+                  <span class="text-[10px] bg-white/15 px-2 py-0.5 rounded font-bold">福利點 1,280</span>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="bg-white text-slate-400 rounded-lg px-3 py-1.5 flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>搜尋全聯生鮮、日用品...</span>
+                  </div>
+                  <span class="text-[10px] font-bold text-pxBlue">搜尋</span>
+                </div>
+              </div>
+
+              <!-- Dynamic Placement Content Area -->
+              <div id="pxpay-app-body" class="p-3 space-y-3 bg-slate-100 min-h-[370px]">
+                <!-- Dynamically rendered by JS according to placement ('home' | 'category' | 'checkout') -->
+              </div>
+
+              <!-- Authentic Bottom App Navigation Bar -->
+              <div class="bg-white border-t border-slate-200 px-2 py-2 grid grid-cols-5 text-center text-[10px] font-bold text-slate-500">
+                <div class="text-pxBlue flex flex-col items-center gap-0.5">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                  <span>首頁</span>
+                </div>
+                <div class="flex flex-col items-center gap-0.5">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                  <span>小時達</span>
+                </div>
+                <div class="flex flex-col items-center gap-0.5 text-pxAmber">
+                  <div class="w-6 h-6 -mt-2 rounded-full bg-pxBlue text-white flex items-center justify-center shadow">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                  </div>
+                  <span class="text-pxBlue font-extrabold">付款碼</span>
+                </div>
+                <div class="flex flex-col items-center gap-0.5">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg>
+                  <span>優惠券</span>
+                </div>
+                <div class="flex flex-col items-center gap-0.5">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span>我的</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: 1-Month (30-Day) Campaign Analytics Dashboard -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5 tabular-nums">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-black text-pxBlue">一個月期（30天）廣告成效數據儀表板</h3>
+            <p class="text-xs text-slate-500">依據所選一個月方案即時試算 30 天累計曝光、點擊率、優惠券核銷與預估投資報酬率 (ROAS)。</p>
+          </div>
+          <span id="rmn-analytics-plan-badge" class="text-xs font-extrabold text-pxBlue bg-pxBlueLight px-3 py-1 rounded-md">
+            目前試算：基礎入門方案（NT$ 4,500 / 30天）
+          </span>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs text-slate-500 font-bold">30天累計匿名曝光</div>
+            <div id="kpi-impressions" class="text-2xl font-black text-pxBlue mt-1">21,400</div>
+            <div class="text-xs text-pxGreen font-bold mt-1">單月穩定觸及目標生活圈</div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs text-slate-500 font-bold">平均點擊率 (CTR)</div>
+            <div id="kpi-ctr" class="text-2xl font-black text-pxBlue mt-1">4.62%</div>
+            <div class="text-xs text-pxGreen font-bold mt-1">優於一般零售橫幅平均</div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs text-slate-500 font-bold">30天優惠券門市核銷</div>
+            <div id="kpi-redemptions" class="text-2xl font-black text-pxGreen mt-1">168 張</div>
+            <div class="text-xs text-slate-500 font-bold mt-1">實體門市＋小時達合併計算</div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs text-slate-500 font-bold">預估廣告報酬率 (ROAS)</div>
+            <div id="kpi-roas" class="text-2xl font-black text-pxAmber mt-1">4.85x</div>
+            <div class="text-xs text-slate-600 font-bold mt-1">每投入 $1 帶動 $4.85 銷售</div>
+          </div>
+        </div>
+
+        <!-- Weekly Trend Bar Chart within 30-Day Period -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div class="text-xs font-extrabold text-slate-700 mb-3">30天期各週門市核銷轉換表現分布（去識別化群體彙總）</div>
+          <div class="grid grid-cols-4 gap-3 items-end h-28 pt-4 px-2">
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <span class="text-[11px] font-bold text-pxBlue" id="bar-w1-val">34筆</span>
+              <div class="w-full max-w-[48px] bg-pxBlue/80 rounded-t-md transition-all duration-300" style="height: 55%"></div>
+              <span class="text-[11px] text-slate-600 font-bold">第 1 週</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <span class="text-[11px] font-bold text-pxBlue" id="bar-w2-val">41筆</span>
+              <div class="w-full max-w-[48px] bg-pxBlue rounded-t-md transition-all duration-300" style="height: 68%"></div>
+              <span class="text-[11px] text-slate-600 font-bold">第 2 週</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <span class="text-[11px] font-bold text-pxGreen" id="bar-w3-val">45筆</span>
+              <div class="w-full max-w-[48px] bg-pxGreen rounded-t-md transition-all duration-300" style="height: 78%"></div>
+              <span class="text-[11px] text-slate-600 font-bold">第 3 週</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <span class="text-[11px] font-bold text-pxGreen" id="bar-w4-val">48筆</span>
+              <div class="w-full max-w-[48px] bg-pxGreen rounded-t-md transition-all duration-300" style="height: 88%"></div>
+              <span class="text-[11px] text-slate-600 font-bold">第 4 週</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 6: 門市 AI 語音助理 (AUTHENTIC TAIWANESE HOKKIEN + 5 LANGS)  -->
+    <!-- =================================================================== -->
+    <section id="tab-agent" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-extrabold text-white bg-pxBlue px-3 py-1 rounded-md">跨世代與跨國籍友善操作系統</span>
+          <h2 class="text-2xl font-black text-pxBlue mt-1.5">門市 AI 語音助理</h2>
+        </div>
+        <div class="text-xs font-bold text-pxGreen bg-pxGreenLight px-3.5 py-2 rounded-xl border border-emerald-200">
+          降低記憶與操作負擔 × 支援道地台語及多語系語音引導
+        </div>
+      </div>
+
+      <!-- 5-Language Selector -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-black text-pxBlue">選擇員工慣用語音與操作指引語言</h3>
+            <p class="text-xs text-slate-500 mt-0.5">切換為「台語」時，系統將顯示道地台語口語指引與臺羅拼音，並以台語發音節奏朗讀操作步驟。</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2" id="lang-selector">
+            <button onclick="setAgentLanguage('zh-TW')" data-lang="zh-TW" class="lang-btn active bg-pxBlue text-white font-bold px-3.5 py-2 rounded-xl text-sm shadow-sm transition cursor-pointer">
+              國語
+            </button>
+            <button onclick="setAgentLanguage('nan-TW')" data-lang="nan-TW" class="lang-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold px-3.5 py-2 rounded-xl text-sm transition cursor-pointer">
+              台語 (臺灣閩南語)
+            </button>
+            <button onclick="setAgentLanguage('en-US')" data-lang="en-US" class="lang-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold px-3.5 py-2 rounded-xl text-sm transition cursor-pointer">
+              英語 (English)
+            </button>
+            <button onclick="setAgentLanguage('vi-VN')" data-lang="vi-VN" class="lang-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold px-3.5 py-2 rounded-xl text-sm transition cursor-pointer">
+              越南語 (Tiếng Việt)
+            </button>
+            <button onclick="setAgentLanguage('id-ID')" data-lang="id-ID" class="lang-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold px-3.5 py-2 rounded-xl text-sm transition cursor-pointer">
+              印尼語 (Bahasa Indonesia)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOP Scenarios + Step-by-step Interactive Voice Guide -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: 4 Practical Store SOP Scenarios -->
+        <div class="lg:col-span-4 space-y-3">
+          <h3 class="text-base font-black text-pxBlue px-1">門市作業標準流程 (SOP) 選單</h3>
+          <div id="sop-scenario-list" class="space-y-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Right: Interactive Step-by-Step SOP Card + Audio Controls -->
+        <div class="lg:col-span-8 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-5">
+          <div>
+            <!-- SOP Title & Full Playback Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+              <div>
+                <span class="bg-pxGreenLight text-pxGreen text-xs font-extrabold px-2.5 py-1 rounded-md">清楚的操作 SOP</span>
+                <h3 id="sop-active-title" class="text-xl sm:text-2xl font-black text-pxBlue mt-2">電子價卡低電量更換與重新配對</h3>
+                <p id="sop-active-subtitle" class="text-sm text-slate-600 mt-0.5">三步驟完成電池替換與 PDA 條碼綁定</p>
+              </div>
+
+              <!-- Audio Waveform & Playback Controls -->
+              <div class="flex items-center gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 shrink-0">
+                <div id="voice-wave" class="flex items-center gap-1 h-7 px-1.5" aria-hidden="true">
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                </div>
+                <button onclick="speakFullSop()" class="bg-pxGreen hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-lg text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <span>全文語音朗讀</span>
+                </button>
+                <button onclick="stopSpeech()" class="bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold px-2.5 py-2 rounded-lg text-xs transition cursor-pointer" title="停止朗讀">
+                  停止
+                </button>
+              </div>
+            </div>
+
+            <!-- Step-by-Step Interactive Navigation Bar -->
+            <div class="mt-4 bg-pxBlueLight/60 border border-blue-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs font-extrabold text-pxBlue tabular-nums">
+                目前聚焦：<span id="active-step-indicator">第 1 步驟 / 共 3 步驟</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="prevSopStep()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-3 py-1.5 rounded-lg text-xs transition cursor-pointer">
+                  上一步
+                </button>
+                <button onclick="speakCurrentStepOnly()" class="bg-pxBlue hover:bg-pxBlueDark text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition cursor-pointer">
+                  朗讀本步驟
+                </button>
+                <button onclick="nextSopStep()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-3 py-1.5 rounded-lg text-xs transition cursor-pointer">
+                  下一步
+                </button>
+              </div>
+            </div>
+
+            <!-- SOP Steps List -->
+            <div id="sop-steps-container" class="mt-4 space-y-3.5">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+            <span>提示：可搭配右上角「放大 19px」或「特大 22px」字級功能檢視高齡員工閱讀效果</span>
+            <button onclick="resetSopSteps()" class="text-pxBlue font-bold hover:underline self-start sm:self-auto cursor-pointer">
+              重設本項完成勾選
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CLEAN FOOTER -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <div class="font-bold text-white text-sm">
+        僅於電子化企業概論實習課報告使用
+      </div>
+      <div class="text-xs text-slate-400">
+        PX-AI 智慧零售整合平台互動展示模型
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- VANILLA JAVASCRIPT APPLICATION LOGIC                                  -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. GLOBAL UTILITIES: TOAST, NAVIGATION TABS, FONT SCALING
+    // -----------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-pxGreen text-white border-emerald-700',
+        warning: 'bg-pxAmber text-white border-amber-700',
+        info: 'bg-pxBlue text-white border-blue-900'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border font-bold text-xs sm:text-sm flex items-center justify-between gap-3 transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100 text-xs font-black px-1">關閉</button>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function switchTab(tabId) {
+      stopSpeech();
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-white', 'text-pxBlue', 'shadow-sm');
+          btn.classList.remove('text-blue-100', 'hover:bg-blue-800/70');
+        } else {
+          btn.classList.remove('bg-white', 'text-pxBlue', 'shadow-sm');
+          btn.classList.add('text-blue-100', 'hover:bg-blue-800/70');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setFontSize(size) {
+      const html = document.documentElement;
+      html.classList.remove('font-large', 'font-xlarge');
+      if (size === 'large') html.classList.add('font-large');
+      if (size === 'xlarge') html.classList.add('font-xlarge');
+
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        btn.classList.remove('bg-pxBlue', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-700', 'hover:bg-white');
+      });
+      const activeBtn = document.getElementById(`btn-font-${size}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-pxBlue', 'text-white', 'shadow-sm');
+        activeBtn.classList.remove('text-slate-700', 'hover:bg-white');
+      }
+      const names = { normal: '標準 16px', large: '放大 19px', xlarge: '特大 22px' };
+      showToast(`已切換字級顯示為：${names[size]}`, 'info');
+    }
+
+    function highlightPillar(num) {
+      document.querySelectorAll('.pillar-card').forEach(card => {
+        card.classList.remove('ring-2', 'ring-pxBlue', 'bg-white');
+      });
+      const target = document.getElementById(`pillar-card-${num}`);
+      if (target) {
+        target.classList.add('ring-2', 'ring-pxBlue', 'bg-white');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. MODULE 2: SMART STORE SCENARIOS, TASKS & ELECTRONIC SHELF LABELS
+    // -----------------------------------------------------------------------
+    const storeScenarios = {
+      offpeak: {
+        badge: '10:30 平日離峰時段',
+        signals: [
+          { label: '客流預測訊號', title: '上午 10:30–12:00 銀髮與家庭採買穩定', desc: '預計每小時結帳客數 65 人，適合執行貨架整理與價卡巡檢。' },
+          { label: '外部氣象訊號', title: '晴朗微風 23°C，生鮮葉菜與鮮乳需求平穩', desc: '冷鏈櫃溫度維持 3.8°C，無突發天氣搶購波動。' },
+          { label: '庫存水位監測', title: '晨間物流到貨已完成驗收，冷藏區庫存充足', desc: '有 3 張電子價卡電量低於 15%，建議趁離峰時段更換。' }
+        ],
+        tasks: [
+          { id: 101, title: '生鮮 A1 區葉菜與根莖類早晨補貨及先進先出排面整理', role: '生鮮專員', duration: '15 分鐘', priority: '一般', done: true },
+          { id: 102, title: '巡檢乳品冷藏櫃 3 張低電量電子價卡並完成電池替換', role: '理貨人員', duration: '8 分鐘', priority: '中優先', done: false },
+          { id: 103, title: '檢查午間便當與現烤烘焙區陳列架衛生與標示', role: '早班店員', duration: '10 分鐘', priority: '一般', done: false },
+          { id: 104, title: '核對本週檔期促銷端架與電子價卡顯示價格一致性', role: '副店長', duration: '12 分鐘', priority: '中優先', done: false }
+        ]
+      },
+      rainy: {
+        badge: '14:15 週末午後雷陣雨',
+        signals: [
+          { label: '外部氣象訊號', title: '午後強降雨警報，未來 2 小時外部人流預估下降 24%', desc: '雨天門市進店客數減少，小時達外送訂單同步增加 35%。' },
+          { label: '客流預測訊號', title: '現烤烘焙與當日冷藏肉品去化速度低於預期', desc: '建議啟動下午茶與生鮮即期動態折扣吸引周邊住戶。' },
+          { label: '庫存水位監測', title: '冷藏去骨雞腿排與牛奶吐司庫存水位偏高', desc: '系統已自動計算雨天促銷折數，待同步至貨架電子價卡。' }
+        ],
+        tasks: [
+          { id: 201, title: '執行全店電子價卡一鍵變價同步（啟用雨天午後生鮮促銷價）', role: '值班主管', duration: '2 分鐘', priority: '緊急', done: true },
+          { id: 202, title: '入口處增設雨傘套架與防滑地墊，確保動線安全', role: '收銀支援', duration: '5 分鐘', priority: '高優先', done: false },
+          { id: 203, title: '優先揀選「全聯小時達」雨天外送生鮮與常溫訂單', role: '揀貨專員', duration: '20 分鐘', priority: '緊急', done: false },
+          { id: 204, title: '將烘焙區動態折扣吐司移至收銀前黃金促銷籃', role: '午班店員', duration: '8 分鐘', priority: '高優先', done: false }
+        ]
+      },
+      rush: {
+        badge: '17:45 下班生鮮尖峰',
+        signals: [
+          { label: '客流預測訊號', title: '17:45–19:30 下班晚餐採買高峰，預計客流 +45%', desc: '收銀台排隊人潮湧現，生鮮肉品與即食熟食區週轉極快。' },
+          { label: '外部氣象訊號', title: '晚間氣溫降至 17°C，火鍋湯底與葉菜組合買氣旺盛', desc: '湯底與肉片連帶購買率提升 38%。' },
+          { label: '庫存水位監測', title: '當日 22:00 到期之生鮮盒裝商品剩餘 16 盒', desc: '預計 19:00 自動進入晚間惜食動態折扣階段。' }
+        ],
+        tasks: [
+          { id: 301, title: '開啟第 3、4 號收銀線支援尖峰結帳分流', role: '支援收銀', duration: '30 分鐘', priority: '緊急', done: true },
+          { id: 302, title: '即時補充火鍋湯底與冷藏肉片前排貨架庫存', role: '生鮮專員', duration: '15 分鐘', priority: '高優先', done: false },
+          { id: 303, title: '19:00 確認即期生鮮電子價卡自動切換為晚間惜食折扣', role: '值班主管', duration: '3 分鐘', priority: '高優先', done: false },
+          { id: 304, title: '尖峰結束後整理生鮮冷藏櫃排面並檢查溫度紀錄', role: '晚班店員', duration: '12 分鐘', priority: '一般', done: false }
+        ]
+      }
+    };
+
+    let currentScenarioKey = 'offpeak';
+
+    function setStoreScenario(key) {
+      currentScenarioKey = key;
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        if (btn.dataset.scenario === key) {
+          btn.classList.add('active', 'bg-pxBlue', 'text-white');
+          btn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+        } else {
+          btn.classList.remove('active', 'bg-pxBlue', 'text-white');
+          btn.classList.add('text-slate-700', 'hover:bg-slate-100');
+        }
+      });
+      renderStoreScenario();
+    }
+
+    function renderStoreScenario() {
+      const data = storeScenarios[currentScenarioKey];
+      document.getElementById('scenario-badge').textContent = data.badge;
+
+      document.getElementById('store-signals-container').innerHTML = data.signals.map(sig => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-extrabold text-pxBlue">${sig.label}</div>
+          <div class="font-black text-slate-900 text-sm mt-0.5">${sig.title}</div>
+          <div class="text-xs text-slate-600 mt-1">${sig.desc}</div>
+        </div>
+      `).join('');
+
+      renderStoreTasks();
+    }
+
+    function renderStoreTasks() {
+      const tasks = storeScenarios[currentScenarioKey].tasks;
+      const container = document.getElementById('store-task-list');
+      container.innerHTML = tasks.map(task => `
+        <div onclick="toggleStoreTask(${task.id})" class="cursor-pointer p-3.5 rounded-xl border-2 transition flex items-start justify-between gap-3 ${task.done ? 'bg-pxGreenLight/50 border-pxGreen/40 opacity-85' : 'bg-white border-slate-200 hover:border-pxBlue'}">
+          <div class="flex items-start gap-3">
+            <div class="mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center border-2 shrink-0 ${task.done ? 'bg-pxGreen border-pxGreen text-white' : 'border-slate-300 bg-white'}">
+              ${task.done ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+            </div>
+            <div>
+              <div class="font-extrabold text-sm ${task.done ? 'line-through text-slate-500' : 'text-slate-900'}">${task.title}</div>
+              <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs tabular-nums">
+                <span class="bg-pxBlueLight text-pxBlue font-bold px-2 py-0.5 rounded">${task.role}</span>
+                <span class="bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded">預計 ${task.duration}</span>
+              </div>
+            </div>
+          </div>
+          <span class="shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-md ${task.priority === '緊急' ? 'bg-red-100 text-red-700' : task.priority === '高優先' ? 'bg-pxAmberLight text-pxAmber' : 'bg-slate-100 text-slate-700'}">
+            ${task.priority}
+          </span>
+        </div>
+      `).join('');
+
+      const completed = tasks.filter(t => t.done).length;
+      const pct = Math.round((completed / tasks.length) * 100);
+      document.getElementById('task-progress-text').textContent = `${pct}% (${completed}/${tasks.length})`;
+      document.getElementById('task-progress-bar').style.width = `${pct}%`;
+    }
+
+    function toggleStoreTask(id) {
+      const tasks = storeScenarios[currentScenarioKey].tasks;
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.done = !task.done;
+        renderStoreTasks();
+        if (task.done) showToast(`已標記完成：「${task.role}」任務`, 'success');
+      }
+    }
+
+    // 6 Realistic ESL Hardware Cards
+    const eslItems = [
+      { sku: 'ESL-0101', name: '國產去骨雞腿排', origin: '台灣雲林 · 300g/盒', unitPrice: 'NT$ 29.3 / 100g', origPrice: 129, promoPrice: 88, promoTag: '惜食 68 折', online: true },
+      { sku: 'ESL-0102', name: '台灣牧場無調整鮮乳', origin: '台灣彰化 · 936ml/瓶', unitPrice: 'NT$ 8.4 / 100ml', origPrice: 92, promoPrice: 79, promoTag: '檔期特惠', online: true },
+      { sku: 'ESL-0103', name: '產銷履歷有機青江菜', origin: '台灣桃園 · 250g/袋', unitPrice: 'NT$ 11.6 / 100g', origPrice: 45, promoPrice: 29, promoTag: '生鮮加購價', online: true },
+      { sku: 'ESL-0104', name: '現烤北海道牛奶吐司', origin: '門市烘焙 · 6片/條', unitPrice: 'NT$ 5.8 / 片', origPrice: 58, promoPrice: 35, promoTag: '晚間 6 折', online: true },
+      { sku: 'ESL-0105', name: '東北酸菜白肉火鍋湯底', origin: '台灣高雄 · 800g/包', unitPrice: 'NT$ 17.4 / 100g', origPrice: 168, promoPrice: 139, promoTag: '氣溫連動價', online: true },
+      { sku: 'ESL-0106', name: '古坑產銷履歷紅肉柳丁', origin: '台灣雲林 · 2台斤/袋', unitPrice: 'NT$ 4.1 / 100g', origPrice: 65, promoPrice: 49, promoTag: '產地直送價', online: true }
+    ];
+    let eslSyncedMode = false;
+
+    function renderESLGrid(animate = false) {
+      const grid = document.getElementById('esl-grid');
+      grid.innerHTML = eslItems.map(item => {
+        const displayPrice = eslSyncedMode ? item.promoPrice : item.origPrice;
+        return `
+          <div class="esl-bezel">
+            <div class="esl-screen ${animate ? 'esl-flash' : ''} p-4 text-slate-900 flex flex-col justify-between h-full">
+              <div>
+                <div class="flex justify-between items-center text-[11px] font-mono border-b border-slate-400 pb-1 tabular-nums">
+                  <span class="font-bold text-slate-700">${item.sku}</span>
+                  <span class="flex items-center gap-1 font-bold text-emerald-800">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span> 通訊正常
+                  </span>
+                </div>
+
+                <div class="mt-2 flex items-start justify-between gap-2">
+                  <h4 class="font-black text-base text-slate-900 leading-tight">${item.name}</h4>
+                  ${eslSyncedMode
+                    ? `<span class="shrink-0 bg-red-700 text-white text-[10px] font-black px-2 py-0.5 rounded">${item.promoTag}</span>`
+                    : `<span class="shrink-0 bg-slate-700 text-white text-[10px] font-bold px-2 py-0.5 rounded">標準牌價</span>`}
+                </div>
+                <div class="text-xs text-slate-600 mt-0.5">${item.origin}</div>
+              </div>
+
+              <div class="mt-3 pt-2 border-t border-dashed border-slate-400 flex items-end justify-between tabular-nums">
+                <div>
+                  <div class="text-[10px] font-bold text-slate-600">${item.unitPrice}</div>
+                  ${eslSyncedMode
+                    ? `<div class="text-[11px] text-slate-700 font-bold">原價 <span class="line-through">NT$ ${item.origPrice}</span></div>`
+                    : `<div class="text-[11px] text-slate-600 font-bold">門市統一售價</div>`}
+                  <div class="barcode-strip w-24 mt-1"></div>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs font-black ${eslSyncedMode ? 'text-red-700' : 'text-slate-900'}">NT$</span>
+                  <span class="text-3xl font-black ${eslSyncedMode ? 'text-red-700' : 'text-slate-900'}">${displayPrice}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncAllESL() {
+      const btn = document.getElementById('btn-sync-esl');
+      btn.disabled = true;
+      btn.innerHTML = '<span>中央基地台同步廣播中...</span>';
+      setTimeout(() => {
+        eslSyncedMode = true;
+        renderESLGrid(true);
+        btn.disabled = false;
+        btn.innerHTML = '<span>全店 6 張價卡已同步</span>';
+        document.getElementById('esl-sync-stat').textContent = '已完成全店同步（耗時 1.18 秒，錯價率 0%）';
+        document.getElementById('esl-saved-stat').textContent = '本次節省約 43.8 分鐘人工換標時間';
+        showToast('已完成全店電子價卡變價同步（耗時 1.18 秒）', 'success');
+      }, 650);
+    }
+
+    function resetESL() {
+      eslSyncedMode = false;
+      renderESLGrid(true);
+      document.getElementById('btn-sync-esl').innerHTML = `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span>一鍵同步全店電子價卡</span>
+      `;
+      document.getElementById('esl-sync-stat').textContent = '待機中（單次全店刷新僅需 1.2 秒）';
+      document.getElementById('esl-saved-stat').textContent = '每次變價節省 97% 人工時間';
+      showToast('已重設電子價卡為標準原價狀態', 'info');
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. MODULE 3: PDPA PRIVACY & DE-IDENTIFICATION
+    // -----------------------------------------------------------------------
+    function updatePrivacyDashboard() {
+      const toggles = document.querySelectorAll('.privacy-toggle');
+      let activeCount = 0;
+      toggles.forEach(t => { if (t.checked) activeCount++; });
+
+      const pct = 20 + activeCount * 20;
+      document.getElementById('privacy-score-val').textContent = `${pct}%`;
+      const bar = document.getElementById('privacy-meter-bar');
+      const badge = document.getElementById('privacy-level-badge');
+      bar.style.width = `${pct}%`;
+
+      if (pct <= 40) {
+        bar.className = 'bg-pxGreen h-full transition-all duration-300';
+        badge.className = 'inline-block mt-2 px-3 py-1 rounded-md text-xs font-extrabold bg-pxGreenLight text-pxGreen';
+        badge.textContent = '最高隱私保護（資料最小化原則）';
+      } else if (pct <= 60) {
+        bar.className = 'bg-pxBlue h-full transition-all duration-300';
+        badge.className = 'inline-block mt-2 px-3 py-1 rounded-md text-xs font-extrabold bg-pxBlueLight text-pxBlue';
+        badge.textContent = '均衡隱私模式（基礎服務＋2項自選授權）';
+      } else {
+        bar.className = 'bg-pxAmber h-full transition-all duration-300';
+        badge.className = 'inline-block mt-2 px-3 py-1 rounded-md text-xs font-extrabold bg-pxAmberLight text-pxAmber';
+        badge.textContent = '完整智慧推薦模式（仍受匿名隔離保護）';
+      }
+
+      const fields = ['必要：會員雜湊識別碼', '必要：電子發票載具編號'];
+      if (toggles[0].checked) fields.push('自選：常購品類偏好');
+      if (toggles[1].checked) fields.push('自選：檔期優惠推播權限');
+      if (toggles[2].checked) fields.push('自選：去識別化群體統計');
+      if (toggles[3].checked) fields.push('自選：匿名群體興趣標籤');
+
+      document.getElementById('privacy-fields-list').innerHTML = fields.map(f =>
+        `<span class="bg-slate-100 border border-slate-300 text-slate-700 px-2.5 py-1 rounded-md font-bold">${f}</span>`
+      ).join('');
+    }
+
+    function revokeAllConsent() {
+      document.querySelectorAll('.privacy-toggle').forEach(t => { t.checked = false; });
+      updatePrivacyDashboard();
+      showToast('已撤回所有行銷授權，系統僅保留基礎結帳與累點功能', 'success');
+    }
+
+    const piiSamples = [
+      {
+        raw: { name: '陳雅文', phone: '0912-345-678', card: 'PX-8841-9920', store: '中和景安店', items: '無調整鮮乳、有機青江菜、去骨雞腿排' },
+        anon: { cohort: '群體標籤：#生鮮常購家庭客層 (群體人數 K=1,480)', area: '聚合商圈：新北市中和生活圈', pii: '姓名 / 電話 / 卡號：已全數移除（0 欄位外傳）' }
+      },
+      {
+        raw: { name: '林志明', phone: '0988-765-432', card: 'PX-3310-7741', store: '大安延吉店', items: '無糖優格、古坑紅肉柳丁、全麥吐司' },
+        anon: { cohort: '群體標籤：#健康早餐與乳品高頻客 (群體人數 K=2,120)', area: '聚合商圈：台北市大安生活圈', pii: '姓名 / 電話 / 卡號：已全數移除（0 欄位外傳）' }
+      }
+    ];
+    let currentPiiIdx = 0;
+
+    function renderAnonymizationDemo() {
+      const s = piiSamples[currentPiiIdx];
+      document.getElementById('raw-pii-box').innerHTML = `
+        <div><strong>會員姓名：</strong>${s.raw.name}</div>
+        <div><strong>手機號碼：</strong>${s.raw.phone}</div>
+        <div><strong>會員卡號：</strong>${s.raw.card}</div>
+        <div><strong>交易明細：</strong>${s.raw.store} — ${s.raw.items}</div>
+      `;
+      document.getElementById('anon-pii-box').innerHTML = `
+        <div><strong>聚合身份：</strong><span class="bg-pxGreen text-white px-1.5 py-0.5 rounded font-bold">${s.anon.cohort}</span></div>
+        <div><strong>地理範圍：</strong>${s.anon.area}</div>
+        <div><strong>個資隔離：</strong><span class="text-pxGreen font-bold">${s.anon.pii}</span></div>
+        <div><strong>用途限制：</strong>僅供廣告曝光與門市核銷統計</div>
+      `;
+    }
+
+    function simulateAnonymization() {
+      currentPiiIdx = (currentPiiIdx + 1) % piiSamples.length;
+      renderAnonymizationDemo();
+      showToast('已切換下一筆去識別化封包對照樣本', 'info');
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. MODULE 4: AI DYNAMIC PRICING ENGINE
+    // -----------------------------------------------------------------------
+    let currentTrafficLevel = 'medium';
+
+    function setTrafficLevel(level) {
+      currentTrafficLevel = level;
+      document.querySelectorAll('.traffic-btn').forEach(btn => {
+        if (btn.dataset.traffic === level) {
+          btn.classList.add('active', 'border-pxBlue', 'bg-pxBlueLight', 'font-extrabold', 'text-pxBlue');
+          btn.classList.remove('border-slate-200', 'font-bold', 'text-slate-700');
+        } else {
+          btn.classList.remove('active', 'border-pxBlue', 'bg-pxBlueLight', 'font-extrabold', 'text-pxBlue');
+          btn.classList.add('border-slate-200', 'font-bold', 'text-slate-700');
+        }
+      });
+      recalculateDynamicPricing();
+    }
+
+    function recalculateDynamicPricing() {
+      const prodSelect = document.getElementById('dp-product');
+      const opt = prodSelect.options[prodSelect.selectedIndex];
+      const name = opt.dataset.name;
+      const origPrice = parseInt(opt.dataset.price, 10);
+      const sku = opt.dataset.sku;
+
+      const hours = parseInt(document.getElementById('dp-hours').value, 10);
+      const inventory = parseInt(document.getElementById('dp-inventory').value, 10);
+      const weather = document.getElementById('dp-weather').value;
+
+      document.getElementById('dp-hours-display').textContent = `${hours} 小時`;
+      document.getElementById('dp-inventory-display').textContent = `${inventory} 件`;
+
+      // Calculate discount factor (0.50 to 0.90)
+      let factor = 0.90;
+      if (hours <= 3) factor -= 0.32;
+      else if (hours <= 6) factor -= 0.22;
+      else if (hours <= 12) factor -= 0.14;
+      else if (hours <= 18) factor -= 0.06;
+
+      if (inventory >= 40) factor -= 0.10;
+      else if (inventory >= 20) factor -= 0.05;
+      else if (inventory <= 8) factor += 0.05;
+
+      if (currentTrafficLevel === 'low') factor -= 0.06;
+      else if (currentTrafficLevel === 'high') factor += 0.04;
+
+      if (weather === 'rainy') factor -= 0.05;
+      else if (weather === 'typhoon') factor += 0.06;
+
+      factor = Math.max(0.50, Math.min(0.95, factor));
+      const newPrice = Math.round(origPrice * factor);
+      const foldNum = Math.round(factor * 100);
+      const foldLabel = foldNum % 10 === 0 ? `${foldNum / 10} 折` : `${foldNum} 折`;
+      const savedPerUnit = origPrice - newPrice;
+
+      // Estimated sell-through & waste saved
+      const sellProb = Math.min(98, Math.max(68, Math.round(72 + (1 - factor) * 65 + (currentTrafficLevel === 'high' ? 8 : 0))));
+      const expectedSold = Math.max(1, Math.round(inventory * (sellProb / 100)));
+      const savedRevenue = expectedSold * newPrice;
+
+      document.getElementById('dp-discount-badge').textContent = `建議 ${foldLabel}`;
+      document.getElementById('dp-sellthrough').textContent = `${sellProb}%`;
+      document.getElementById('dp-waste-saved').textContent = `${expectedSold} 件`;
+      document.getElementById('dp-revenue-saved').textContent = `NT$ ${savedRevenue.toLocaleString()}`;
+
+      const weatherLabel = { sunny: '晴朗', rainy: '陰雨', typhoon: '颱風豪雨前夕' }[weather];
+      const trafficLabel = { low: '低客流', medium: '中客流', high: '高客流' }[currentTrafficLevel];
+
+      document.getElementById('dp-ai-reason').textContent =
+        `決策說明：距離效期剩餘 ${hours} 小時、庫存 ${inventory} 件，在「${trafficLabel}」與「${weatherLabel}」條件下，系統自動調整為 ${foldLabel}（NT$ ${newPrice}），預估可售出 ${expectedSold} 件並減少生鮮報廢損失。`;
+
+      // Flash & update ESL
+      const eslDevice = document.getElementById('dp-esl-device');
+      eslDevice.classList.remove('esl-flash');
+      void eslDevice.offsetWidth;
+      eslDevice.classList.add('esl-flash');
+
+      document.getElementById('dp-esl-tag').textContent = `惜食動態特價 · ${foldLabel}`;
+      document.getElementById('dp-esl-name').textContent = name;
+      document.getElementById('dp-esl-sku').textContent = sku;
+      document.getElementById('dp-esl-orig').textContent = `NT$ ${origPrice}`;
+      document.getElementById('dp-esl-countdown').textContent = `距離效期倒數：${String(hours).padStart(2, '0')} 小時 00 分`;
+      document.getElementById('dp-esl-discount-label').textContent = `現省 NT$ ${savedPerUnit}`;
+      document.getElementById('dp-esl-price').textContent = newPrice;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. MODULE 5: SME SELF-SERVE RMN (1-MONTH PLANS + PX PAY PREVIEW)
+    // -----------------------------------------------------------------------
+    const rmnPlanData = {
+      basic: {
+        name: '基礎入門方案（NT$ 4,500 / 30天）',
+        impressions: '21,400',
+        ctr: '4.62%',
+        redemptions: '168 張',
+        roas: '4.85x',
+        weekly: ['34筆', '41筆', '45筆', '48筆']
+      },
+      growth: {
+        name: '成長精選方案（NT$ 12,000 / 30天）',
+        impressions: '64,800',
+        ctr: '5.18%',
+        redemptions: '520 張',
+        roas: '5.62x',
+        weekly: ['105筆', '124筆', '138筆', '153筆']
+      },
+      flagship: {
+        name: '品牌衝刺方案（NT$ 28,000 / 30天）',
+        impressions: '168,500',
+        ctr: '5.74%',
+        redemptions: '1,390 張',
+        roas: '6.35x',
+        weekly: ['285筆', '330筆', '365筆', '410筆']
+      }
+    };
+
+    let currentRmnPlan = 'basic';
+    let currentRmnPlacement = 'home';
+
+    function selectRmnPlan(planKey) {
+      currentRmnPlan = planKey;
+      document.querySelectorAll('.rmn-plan-card').forEach(card => {
+        const indicator = card.querySelector('.plan-indicator');
+        if (card.dataset.plan === planKey) {
+          card.classList.add('active', 'border-pxBlue', 'shadow-sm');
+          card.classList.remove('border-slate-200');
+          indicator.className = 'plan-indicator w-5 h-5 rounded-full bg-pxBlue text-white flex items-center justify-center';
+          indicator.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        } else {
+          card.classList.remove('active', 'border-pxBlue', 'shadow-sm');
+          card.classList.add('border-slate-200');
+          indicator.className = 'plan-indicator w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center';
+          indicator.innerHTML = '';
+        }
+      });
+
+      const stats = rmnPlanData[planKey];
+      document.getElementById('rmn-analytics-plan-badge').textContent = `目前試算：${stats.name}`;
+      document.getElementById('kpi-impressions').textContent = stats.impressions;
+      document.getElementById('kpi-ctr').textContent = stats.ctr;
+      document.getElementById('kpi-redemptions').textContent = stats.redemptions;
+      document.getElementById('kpi-roas').textContent = stats.roas;
+      document.getElementById('bar-w1-val').textContent = stats.weekly[0];
+      document.getElementById('bar-w2-val').textContent = stats.weekly[1];
+      document.getElementById('bar-w3-val').textContent = stats.weekly[2];
+      document.getElementById('bar-w4-val').textContent = stats.weekly[3];
+
+      showToast(`已切換為一個月期：${stats.name}`, 'info');
+    }
+
+    function setRmnPlacement(placement) {
+      currentRmnPlacement = placement;
+      document.querySelectorAll('.placement-btn').forEach(btn => {
+        if (btn.dataset.placement === placement) {
+          btn.classList.add('active', 'border-pxBlue', 'bg-pxBlueLight', 'font-extrabold', 'text-pxBlue');
+          btn.classList.remove('border-slate-200', 'font-bold', 'text-slate-700');
+        } else {
+          btn.classList.remove('active', 'border-pxBlue', 'bg-pxBlueLight', 'font-extrabold', 'text-pxBlue');
+          btn.classList.add('border-slate-200', 'font-bold', 'text-slate-700');
+        }
+      });
+      const labels = {
+        home: 'App 首頁輪播橫幅',
+        category: '生鮮分類頁置頂推薦',
+        checkout: '結帳完成頁優惠推播'
+      };
+      document.getElementById('preview-placement-label').textContent = labels[placement];
+      updateRmnPreview();
+    }
+
+    // Clean geometric SVG milk bottle / artisan produce box illustration
+    function getProductPackagingSVG() {
+      return `
+        <svg class="w-16 h-16 shrink-0" viewBox="0 0 64 64" fill="none">
+          <rect x="4" y="4" width="56" height="56" rx="12" fill="#EBF3FA"/>
+          <path d="M25 12h14v5l4 6v27a3 3 0 0 1-3 3H24a3 3 0 0 1-3-3V23l4-6v-5z" fill="#FFFFFF" stroke="#003B73" stroke-width="2"/>
+          <rect x="24" y="10" width="16" height="4" rx="1.5" fill="#1E8E5A"/>
+          <rect x="21" y="29" width="22" height="14" fill="#1E8E5A"/>
+          <text x="32" y="38" text-anchor="middle" fill="#FFFFFF" font-size="6.5" font-weight="800" font-family="sans-serif">FRESH</text>
+        </svg>
+      `;
+    }
+
+    function updateRmnPreview() {
+      const brand = document.getElementById('rmn-brand').value.trim() || '雲林小農鮮乳坊';
+      const headline = document.getElementById('rmn-headline').value.trim() || '產地直送無調整鮮乳 936ml';
+      const promoTag = document.getElementById('rmn-promo-tag').value.trim() || '限時單瓶 85 折';
+      const price = document.getElementById('rmn-price').value.trim() || 'NT$ 78';
+      const audience = document.getElementById('rmn-audience').value;
+
+      const body = document.getElementById('pxpay-app-body');
+
+      if (currentRmnPlacement === 'home') {
+        body.innerHTML = `
+          <!-- Quick Category Pills -->
+          <div class="grid grid-cols-4 gap-1.5 text-center text-[10px] font-bold text-slate-700">
+            <div class="bg-white py-1.5 rounded-lg border border-slate-200">生鮮蔬果</div>
+            <div class="bg-white py-1.5 rounded-lg border border-slate-200">冷藏乳品</div>
+            <div class="bg-white py-1.5 rounded-lg border border-slate-200">惜食專區</div>
+            <div class="bg-white py-1.5 rounded-lg border border-slate-200">福利點換</div>
+          </div>
+
+          <!-- Hero Carousel Ad Card -->
+          <div class="bg-white rounded-2xl p-3.5 border border-blue-200 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold text-pxGreen bg-pxGreenLight px-2 py-0.5 rounded">${brand}</span>
+              <span class="text-[10px] text-slate-400 font-semibold">品牌精選 · 贊助</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              ${getProductPackagingSVG()}
+              <div class="min-w-0">
+                <span class="inline-block bg-pxAmber text-white text-[10px] font-black px-2 py-0.5 rounded mb-1">${promoTag}</span>
+                <div class="font-black text-slate-900 text-sm leading-snug">${headline}</div>
+                <div class="text-sm font-black text-red-600 mt-0.5 tabular-nums">${price}</div>
+              </div>
+            </div>
+
+            <button onclick="handlePreviewCtaClick()" class="w-full bg-pxBlue hover:bg-pxBlueDark text-white font-bold text-xs py-2 rounded-xl transition cursor-pointer">
+              領取門市專屬優惠券
+            </button>
+          </div>
+
+          <!-- Surrounding PX Pay Fresh Flash Sale Context -->
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+            <div class="flex justify-between items-center text-[11px] font-extrabold text-slate-800 mb-2">
+              <span>今日生鮮限時搶購</span>
+              <span class="text-pxBlue text-[10px]">更多商品 &gt;</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
+                <div class="font-bold text-slate-800 truncate">有機青江菜 250g</div>
+                <div class="text-red-600 font-black mt-0.5 tabular-nums">NT$ 29</div>
+              </div>
+              <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
+                <div class="font-bold text-slate-800 truncate">國產去骨雞腿排</div>
+                <div class="text-red-600 font-black mt-0.5 tabular-nums">NT$ 99</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-[10px] text-slate-500 flex justify-between px-1">
+            <span>匿名受眾：${audience}</span>
+            <span>30天月期投放</span>
+          </div>
+        `;
+      } else if (currentRmnPlacement === 'category') {
+        body.innerHTML = `
+          <!-- Category Sub-Header -->
+          <div class="bg-white rounded-xl px-3 py-2 border border-slate-200 flex items-center justify-between text-xs font-extrabold text-pxBlue">
+            <span>生鮮冷藏 &gt; 鮮乳豆漿</span>
+            <span class="text-[10px] text-slate-500">綜合推薦排序</span>
+          </div>
+
+          <!-- Sponsored Top Shelf Card -->
+          <div class="bg-white rounded-2xl p-3.5 border-2 border-pxGreen/60 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-black text-white bg-pxGreen px-2 py-0.5 rounded">分類置頂推薦 · 贊助</span>
+              <span class="text-[10px] font-bold text-slate-500">${brand}</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              ${getProductPackagingSVG()}
+              <div>
+                <div class="font-black text-slate-900 text-sm leading-snug">${headline}</div>
+                <div class="text-xs font-bold text-pxAmber mt-0.5">${promoTag}</div>
+                <div class="text-base font-black text-red-600 mt-0.5 tabular-nums">${price}</div>
+              </div>
+            </div>
+
+            <button onclick="handlePreviewCtaClick()" class="w-full bg-pxGreen hover:bg-emerald-700 text-white font-bold text-xs py-2 rounded-xl transition cursor-pointer">
+              加入小時達購物車
+            </button>
+          </div>
+
+          <!-- Organic Category Listing Below -->
+          <div class="bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between text-xs">
+            <div>
+              <div class="font-bold text-slate-800">光泉成分無調整鮮乳 936ml</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">門市常態熱銷品</div>
+            </div>
+            <div class="font-black text-slate-900 tabular-nums">NT$ 92</div>
+          </div>
+
+          <div class="text-[10px] text-slate-500 flex justify-between px-1">
+            <span>匿名受眾：${audience}</span>
+            <span>30天月期投放</span>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <!-- Checkout Success Receipt Header -->
+          <div class="bg-pxGreen text-white rounded-xl p-3 text-center">
+            <div class="text-xs font-black">PX Pay 結帳完成</div>
+            <div class="text-[11px] text-emerald-100 mt-0.5 tabular-nums">本次消費 NT$ 342 · 獲得福利點 10 點</div>
+          </div>
+
+          <!-- Post-Checkout Coupon Reward Card -->
+          <div class="bg-white rounded-2xl p-3.5 border border-amber-300 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold text-pxAmber bg-pxAmberLight px-2 py-0.5 rounded">結帳專屬回饋券 · 贊助</span>
+              <span class="text-[10px] font-bold text-slate-500">${brand}</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              ${getProductPackagingSVG()}
+              <div>
+                <div class="font-black text-slate-900 text-sm leading-snug">${headline}</div>
+                <div class="text-xs font-extrabold text-red-600 mt-0.5">${promoTag}（${price}）</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">下次結帳出示條碼直接折抵</div>
+              </div>
+            </div>
+
+            <button onclick="handlePreviewCtaClick()" class="w-full bg-pxAmber hover:bg-amber-600 text-white font-bold text-xs py-2 rounded-xl transition cursor-pointer">
+              一鍵存入我的優惠券夾
+            </button>
+          </div>
+
+          <div class="text-[10px] text-slate-500 flex justify-between px-1">
+            <span>匿名受眾：${audience}</span>
+            <span>30天月期投放</span>
+          </div>
+        `;
+      }
+    }
+
+    function handlePreviewCtaClick() {
+      const brand = document.getElementById('rmn-brand').value.trim() || '雲林小農鮮乳坊';
+      showToast(`消費者端互動模擬：已領取「${brand}」專屬優惠券`, 'success');
+    }
+
+    function publishRmnCampaign() {
+      const brand = document.getElementById('rmn-brand').value.trim() || '雲林小農鮮乳坊';
+      const planTitle = rmnPlanData[currentRmnPlan].name;
+      showToast(`已送出「${brand}」之 ${planTitle} 廣告並完成模擬上架`, 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. MODULE 6: IN-STORE VOICE ASSISTANT (AUTHENTIC TAIWANESE HOKKIEN)
+    // -----------------------------------------------------------------------
+    let currentAgentLang = 'zh-TW';
+    let currentSopKey = 'esl_battery';
+    let activeStepIndex = 0;
+
+    const sopDatabase = {
+      esl_battery: {
+        title: {
+          'zh-TW': '電子價卡低電量更換與重新配對',
+          'nan-TW': '電子價卡無電換電池佮重新配對',
+          'en-US': 'ESL Low-Battery Replacement & Re-Pairing',
+          'vi-VN': 'Thay pin thẻ giá điện tử (ESL) và ghép nối lại',
+          'id-ID': 'Penggantian Baterai & Pemasangan Ulang Label Harga (ESL)'
+        },
+        subtitle: {
+          'zh-TW': '三步驟完成電池替換與門市 PDA 條碼綁定',
+          'nan-TW': '三個步驟共電池換好勢，閣用手機掃碼綁定',
+          'en-US': '3 steps to replace coin battery and bind barcode via store PDA',
+          'vi-VN': '3 bước thay pin và quét mã vạch liên kết trên PDA cửa hàng',
+          'id-ID': '3 langkah mengganti baterai dan menautkan barcode via PDA'
+        },
+        steps: [
+          {
+            main: {
+              'zh-TW': '第一步驟：使用專用拆卡器打開電子價卡背蓋，取出舊電池，注意正負極方向勿裝反。',
+              'nan-TW': '頭家你好，這馬開始做「電子價卡換電池」的工課。第一步驟，先用工具共電子價卡的後蓋拍開，共舊的電池提起來，愛注意正負極的方向，莫裝反去。',
+              'en-US': 'Step 1: Open the ESL back cover with the opener tool, remove the old battery, and check polarity before inserting the new cell.',
+              'vi-VN': 'Bước 1: Dùng dụng cụ mở nắp sau thẻ giá điện tử, tháo pin cũ và lắp pin mới đúng cực âm dương.',
+              'id-ID': 'Langkah 1: Buka penutup belakang ESL, keluarkan baterai lama, dan pastikan kutub baterai baru tidak terbalik.'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Thâu-ke lí hó, tsit-má khai-sí tsò "tiān-tsú kè-khah uānn tiān-tî" ê khang-khuè. Tē-it pōo-tsōo, sing iōng kang-khū kā tiān-tsú kè-khah ê āu-kuà phah-khui, kā kū ê tiān-tî the̍h--khí-lâi, ài tsù-ì tsiànn-hū-ki̍k ê hong-hiòng, mài tsng-píng--khì.'
+            },
+            ttsPhonetic: {
+              'nan-TW': '頭家哩賀，這嘛開始做電子價卡換電池的工課。第一步驟，先用工具共電子價卡的後蓋拍開，共舊的電池提起來，愛注意正負極的方向，麥裝反去。'
+            },
+            done: false
+          },
+          {
+            main: {
+              'zh-TW': '第二步驟：裝入全新電池並蓋緊背蓋，確認電子價卡螢幕出現閃爍初始化畫面。',
+              'nan-TW': '第二步驟，共新的電池鬥入去，後蓋愛鬥予好勢，看價卡螢幕有開始閃爍重開機無。',
+              'en-US': 'Step 2: Insert the new battery, snap the cover shut, and verify the e-ink screen flashes its initialization pattern.',
+              'vi-VN': 'Bước 2: Lắp pin mới, đậy chặt nắp sau và kiểm tra màn hình nhấp nháy khởi động lại.',
+              'id-ID': 'Langkah 2: Masukkan baterai baru, tutup rapat penutupnya, dan pastikan layar berkedip memulai ulang.'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Tē-jī pōo-tsōo, kā sin ê tiān-tî tàu--ji̍p-khì, āu-kuà ài tàu hōo hó-sè, khuànn kè-khah îng-bōo ū khai-sí siám-sih tîng-khui-ki bô.'
+            },
+            ttsPhonetic: {
+              'nan-TW': '第二步驟，共新的電池鬥入去，後蓋愛鬥予好勢，看價卡螢幕有開始閃爍重開機無。'
+            },
+            done: false
+          },
+          {
+            main: {
+              'zh-TW': '第三步驟：開啟門市 PDA「價卡配對」功能，依序掃描商品條碼與電子價卡條碼即完成同步。',
+              'nan-TW': '第三步驟，拍開手機的價卡配對功能，先掃商品條碼，閣掃電子價卡條碼，等兩秒價錢跳出來就完成矣。',
+              'en-US': 'Step 3: Open "ESL Pairing" on the store PDA, scan the product barcode first, then scan the ESL barcode to sync price.',
+              'vi-VN': 'Bước 3: Mở chức năng ghép nối trên PDA, quét mã vạch sản phẩm trước rồi quét mã thẻ giá để đồng bộ.',
+              'id-ID': 'Langkah 3: Buka fitur Pairing di PDA, pindai barcode produk lalu barcode ESL untuk menyinkronkan harga.'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Tē-sann pōo-tsōo, phah-khui tshiú-ki ê kè-khah phuè-tuì kong-lîng, sing sàu siong-phín tiâu-bé, koh sàu tiān-tsú kè-khah tiâu-bé, tán nn̄g-bió kè-tsînn thiàu--tshut-lâi tō uân-sîng--ah.'
+            },
+            ttsPhonetic: {
+              'nan-TW': '第三步驟，拍開手機的價卡配對功能，先掃商品條碼，閣掃電子價卡條碼，等兩秒價錢跳出來就完成啊。'
+            },
+            done: false
+          }
+        ]
+      },
+      evening_discount: {
+        title: {
+          'zh-TW': '晚間 19:00 惜食動態折扣查核作業',
+          'nan-TW': '暗時七點惜食動態折扣檢查工課',
+          'en-US': '19:00 Evening Fresh Food Dynamic Discount Audit',
+          'vi-VN': 'Kiểm tra giảm giá thực phẩm lúc 19:00 tối',
+          'id-ID': 'Pemeriksaan Diskon Dinamis Makanan Segar Pukul 19:00'
+        },
+        subtitle: {
+          'zh-TW': '確認當日即期生鮮價卡已自動跳轉折扣並集中陳列',
+          'nan-TW': '檢查今仔日到期的生鮮價卡有自動跳折扣無',
+          'en-US': 'Verify same-day expiring items updated prices and group display',
+          'vi-VN': 'Xác nhận hàng hết hạn trong ngày đã tự động cập nhật giá giảm',
+          'id-ID': 'Pastikan produk kedaluwarsa hari ini sudah otomatis terdiskon'
+        },
+        steps: [
+          {
+            main: {
+              'zh-TW': '第一步驟：檢視 PDA「晚間惜食清單」，確認系統已自動推播當日到期生鮮動態折數。',
+              'nan-TW': '頭家你好，暗時七點愛檢查惜食折扣。第一步驟，先看手機的惜食清單，確定系統有自動共今仔日到期的生鮮算好折扣無。',
+              'en-US': 'Step 1: Check the "Evening Clearance List" on PDA to confirm dynamic discounts broadcasted to expiring items.',
+              'vi-VN': 'Bước 1: Xem danh sách giảm giá buổi tối trên PDA để xác nhận hệ thống đã cập nhật mức giảm.',
+              'id-ID': 'Langkah 1: Cek daftar diskon malam di PDA untuk memastikan harga diskon sudah terkirim.'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Thâu-ke lí hó, àm-sî tshit-tiám ài kiám-tsa sioh-si̍t tsiat-khàu. Tē-it pōo-tsōo, sing khuànn tshiú-ki ê sioh-si̍t tshing-tuann, khak-tīng hē-thóng ū tsū-tōng kā kin-á-ji̍t kàu-kî ê sinn-sian sǹg-hó tsiat-khàu bô.'
+            },
+            ttsPhonetic: {
+              'nan-TW': '頭家哩賀，暗時七點愛檢查惜食折扣。第一步驟，先看手機的惜食清單，確定系統有自動共今仔日到期的生鮮算好折扣無。'
+            },
+            done: false
+          },
+          {
+            main: {
+              'zh-TW': '第二步驟：前往冷藏肉品與烘焙區，目視確認電子價卡紅字特價標籤已正常顯示。',
+              'nan-TW': '第二步驟，行去冰箱區佮麵包架，目睭看一下電子價卡的紅字特價有顯示出來無。',
+              'en-US': 'Step 2: Walk to the chilled meat and bakery shelves to visually confirm red discount tags appear on ESLs.',
+              'vi-VN': 'Bước 2: Đến quầy thịt mát và bánh mì để kiểm tra nhãn giảm giá màu đỏ đã hiển thị trên thẻ giá.',
+              'id-ID': 'Langkah 2: Periksa rak daging dingin dan roti untuk memastikan label diskon merah tampil di layar ESL.'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Tē-jī pōo-tsōo, kiânn khì ping-siunn-khu kah mī-pau-kè, ba̍k-tsiu khuànn--tsi̍t-ē tiān-tsú kè-khah ê âng-jī ti̍k-kè ū hián-sī--tshut-lâi bô.'
+            },
+            ttsPhonetic: {
+              'nan-TW': '第二步驟，行去冰箱區佮麵包架，目睭看一下電子價卡的紅字特價有顯示出來無。'
+            },
+            done: false
+          },
+          {
+            main: {
+              'zh-TW': '第三步驟：將同類即期特價商品集中至「惜食專區」前排，方便下班顧客快速選購。',
+              'nan-TW': '第三步驟，共即期特價的商品排做伙，囥佇惜食專區頭前，予下班的客人較好揣、較好買。',
+              'en-US': 'Step 3: Group discounted items in the front row of the clearance section for easy evening shopper access.',
+              'vi-VN': 'Bước 3: Gom các sản phẩm giảm giá vào hàng đầu khu vực thực phẩm tiết kiệm để khách dễ chọn mua.',
+              'id-ID': 'Langkah 3: Kumpulkan produk diskon di baris depan area hemat pangan agar mudah dipilih pembeli.'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Tē-sann pōo-tsōo, kā tsik-kî ti̍k-kè ê siong-phín pâi tsò-hué, khǹg tī sioh-si̍t tsuan-khu thâu-tsîng, hōo hā-pan ê lâng-kheh khah hó tshuē, khah hó bé.'
+            },
+            ttsPhonetic: {
+              'nan-TW': '第三步驟，共即期特價的商品排做伙，囥佇惜食專區頭前，予下班的客人較好揣、較好買。'
+            },
+            done: false
+          }
+        ]
+      },
+      cold_chain: {
+        title: {
+          'zh-TW': '冷藏生鮮到貨溫度異常通報流程',
+          'nan-TW': '冷藏生鮮到貨溫度無夠冷通報流程',
+          'en-US': 'Chilled Fresh Delivery Temperature Alert SOP',
+          'vi-VN': 'Quy trình báo cáo bất thường nhiệt độ hàng tươi sống',
+          'id-ID': 'Prosedur Pelaporan Suhu Tidak Normal Produk Segar'
+        },
+        subtitle: {
+          'zh-TW': '確保低溫食品衛生安全，異常品項即時隔離',
+          'nan-TW': '顧好生鮮冷度安全，溫度超過標準愛趕緊隔離',
+          'en-US': 'Ensure cold-chain food safety and isolate out-of-range items immediately',
+          'vi-VN': 'Đảm bảo an toàn thực phẩm chuỗi lạnh và cách ly hàng vượt ngưỡng nhiệt độ',
+          'id-ID': 'Jaga keamanan rantai dingin dan pisahkan produk di luar batas suhu'
+        },
+        steps: [
+          {
+            main: {
+              'zh-TW': '第一步驟：物流車抵達時，先以紅外線測溫槍測量冷藏箱中心溫度（標準需低於 7°C）。',
+              'nan-TW': '頭家你好，生鮮貨車到店的時陣，第一步驟，先提溫度計量一下物流箱內底的溫度，標準愛低於七度。',
+              'en-US': 'Step 1: Upon truck arrival, measure the center temperature of chilled crates with an IR thermometer (must be < 7°C).',
+              'vi-VN': 'Bước 1: Khi xe hàng đến, dùng nhiệt kế đo tâm thùng hàng mát (tiêu chuẩn phải dưới 7°C).',
+              'id-ID': 'Langkah 1: Saat truk tiba, ukur suhu tengah kotak pendingin dengan termometer (harus di bawah 7°C).'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Thâu-ke lí hó, sinn-sian huè-tshia kàu-tiàm ê sî-tsūn, tē-it pōo-tsōo, sing the̍h un-tōo-kè niû--tsi̍t-ē bu̍t-liû-siunn lāi-té ê un-tōo, piau-tsún ài kē-î tshit-tōo.'
+            },
+            ttsPhonetic: {
+              'nan-TW': '頭家哩賀，生鮮貨車到店的時陣，第一步驟，先提溫度計量一下物流箱內底的溫度，標準愛低於七度。'
+            },
+            done: false
+          },
+          {
+            main: {
+              'zh-TW': '第二步驟：若溫度超過 7°C，立即將該批貨品移至隔離區，切勿直接上架陳列。',
+              'nan-TW': '第二步驟，若準溫度超過七度，愛隨共這批貨搬去隔離區，千萬毋通直接排上架仔。',
+              'en-US': 'Step 2: If temperature exceeds 7°C, immediately move the batch to the quarantine zone and do not shelve.',
+              'vi-VN': 'Bước 2: Nếu nhiệt độ vượt quá 7°C, chuyển ngay lô hàng sang khu cách ly, tuyệt đối không bày lên kệ.',
+              'id-ID': 'Langkah 2: Jika suhu melebihi 7°C, segera pindahkan ke area karantina dan jangan dipajang di rak.'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Tē-jī pōo-tsōo, nā-tsún un-tōo tshiau-kuè tshit-tōo, ài suî kā tsit-phue huè puann khì keh-lî-khu, tshian-bān m̄-thang ti̍t-tsiap pâi tsiūnn kè-á.'
+            },
+            ttsPhonetic: {
+              'nan-TW': '第二步驟，若準溫度超過七度，愛隨共這批貨搬去隔離區，千萬毋通直接排上架仔。'
+            },
+            done: false
+          },
+          {
+            main: {
+              'zh-TW': '第三步驟：於 PDA 點選「冷鏈異常拍照回報」，通知值班店長與物流中心進行退換貨。',
+              'nan-TW': '第三步驟，佇手機點「溫度異常翕相回報」，通知店長佮物流中心來處理退換貨。',
+              'en-US': 'Step 3: Tap "Cold-Chain Photo Report" on PDA to notify the store manager and logistics hub for return.',
+              'vi-VN': 'Bước 3: Chọn "Báo cáo chụp ảnh bất thường" trên PDA để thông báo quản lý và trung tâm phân phối.',
+              'id-ID': 'Langkah 3: Pilih "Laporan Foto Suhu" di PDA untuk memberitahu manajer toko dan pusat logistik.'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Tē-sann pōo-tsōo, tī tshiú-ki tiám "un-tōo ī-siông hip-siòng huê-pò", thong-ti tiàm-tiúnn kah bu̍t-liû tiong-sim lâi tshú-lí thè-uānn-huè.'
+            },
+            ttsPhonetic: {
+              'nan-TW': '第三步驟，佇手機點溫度異常翕相回報，通知店長佮物流中心來處理退換貨。'
+            },
+            done: false
+          }
+        ]
+      },
+      pos_troubleshoot: {
+        title: {
+          'zh-TW': '結帳區行動支付與電子發票異常排除',
+          'nan-TW': '收銀台手機付款佮電子發票異常處理',
+          'en-US': 'POS Mobile Payment & E-Invoice Troubleshooting',
+          'vi-VN': 'Xử lý sự cố thanh toán di động và hóa đơn điện tử tại quầy',
+          'id-ID': 'Penanganan Kendala Pembayaran Seluler & E-Faktur di Kasir'
+        },
+        subtitle: {
+          'zh-TW': '快速排解掃碼失敗或網路延遲，維持收銀順暢',
+          'nan-TW': '客人手機刷不過免緊張，照步驟處理真緊就好',
+          'en-US': 'Resolve barcode scan failures or network delays smoothly at checkout',
+          'vi-VN': 'Khắc phục lỗi quét mã hoặc nghẽn mạng nhanh chóng tại quầy thu ngân',
+          'id-ID': 'Atasi kegagalan pindai atau gangguan jaringan dengan cepat di kasir'
+        },
+        steps: [
+          {
+            main: {
+              'zh-TW': '第一步驟：請顧客將手機螢幕亮度調高，並確認畫面開啟為「付款碼」而非僅供累點的「會員條碼」。',
+              'nan-TW': '頭家你好，客人手機刷不過的時陣，第一步驟，先請客人共手機螢幕調較光咧，確定有開對「付款碼」，毋是「會員條碼」。',
+              'en-US': 'Step 1: Ask customer to maximize screen brightness and ensure "Payment Code" is open instead of "Member Barcode".',
+              'vi-VN': 'Bước 1: Nhờ khách tăng độ sáng màn hình và mở đúng "Mã thanh toán" thay vì "Mã thành viên".',
+              'id-ID': 'Langkah 1: Minta pelanggan menaikkan kecerahan layar dan membuka "Kode Bayar" bukan "Kode Anggota".'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Thâu-ke lí hó, lâng-kheh tshiú-ki suah buē-kuè ê sî-tsūn, tē-it pōo-tsōo, sing tshiánn lâng-kheh kā tshiú-ki îng-bōo tiâu khah kng--leh, khak-tīng ū khui-tuì "hù-khuán-bé", m̄-sī "huē-uân tiâu-bé".'
+            },
+            ttsPhonetic: {
+              'nan-TW': '頭家哩賀，客人手機刷不過的時陣，第一步驟，先請客人共手機螢幕調較光咧，確定有開對付款碼，毋是會員條碼。'
+            },
+            done: false
+          },
+          {
+            main: {
+              'zh-TW': '第二步驟：若遇行動網路訊號微弱，引導顧客掃描收銀台立牌之門市免費 Wi-Fi 條碼連線。',
+              'nan-TW': '第二步驟，若準是手機收訊無好，請客人掃一下桌頂的免費 Wi-Fi 條碼，連好網路就會使刷矣。',
+              'en-US': 'Step 2: If cellular signal is weak, guide customer to scan the counter free Wi-Fi QR code to reconnect.',
+              'vi-VN': 'Bước 2: Nếu sóng di động yếu, hướng dẫn khách quét mã Wi-Fi miễn phí tại quầy thu ngân.',
+              'id-ID': 'Langkah 2: Jika sinyal seluler lemah, arahkan pelanggan memindai kode Wi-Fi gratis di meja kasir.'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Tē-jī pōo-tsōo, nā-tsún sī tshiú-ki siu-sìn bô-hó, tshiánn lâng-kheh sàu--tsi̍t-ē toh-tíng ê bián-huì Wi-Fi tiâu-bé, liân-hó bāng-lōo tō ē-sái suah--ah.'
+            },
+            ttsPhonetic: {
+              'nan-TW': '第二步驟，若準是手機收訊無好，請客人掃一下桌頂的免費 Wi-Fi 條碼，連好網路就會使刷啊。'
+            },
+            done: false
+          },
+          {
+            main: {
+              'zh-TW': '第三步驟：若交易顯示處理中，按下 POS 機「交易狀態查詢」確認扣款結果，避免重複刷卡。',
+              'nan-TW': '第三步驟，若螢幕顯示處理中，按一下收銀機的「交易查詢」鍵，確定無重複扣款才不會造成誤會。',
+              'en-US': 'Step 3: If transaction shows pending, press "Transaction Query" on POS to verify status before re-scanning.',
+              'vi-VN': 'Bước 3: Nếu giao dịch đang xử lý, nhấn "Tra cứu giao dịch" trên máy POS để tránh quét trùng lặp.',
+              'id-ID': 'Langkah 3: Jika transaksi tertunda, tekan "Cek Transaksi" di mesin POS untuk menghindari pemindaian ganda.'
+            },
+            phoneticGuide: {
+              'nan-TW': '臺羅拼音：Tē-sann pōo-tsōo, nā îng-bōo hián-sī tshú-lí-tiong, tshi̍h--tsi̍t-ē siu-gîn-ki ê "kau-i̍k tsa-sûn" kiān, khak-tīng bô tîng-ho̍k khàu-khuán tsiah buē tsō-sîng ngōo-huē.'
+            },
+            ttsPhonetic: {
+              'nan-TW': '第三步驟，若螢幕顯示處理中，按一下收銀機的交易查詢鍵，確定無重複扣款才不會造成誤會。'
+            },
+            done: false
+          }
+        ]
+      }
+    };
+
+    function renderSopScenarioList() {
+      const container = document.getElementById('sop-scenario-list');
+      container.innerHTML = Object.entries(sopDatabase).map(([key, item]) => {
+        const isActive = key === currentSopKey;
+        return `
+          <button onclick="selectSopScenario('${key}')" class="w-full text-left p-4 rounded-xl border-2 transition cursor-pointer ${isActive ? 'bg-pxBlueLight border-pxBlue text-pxBlue shadow-sm' : 'bg-white border-slate-200 text-slate-800 hover:border-pxBlue'}">
+            <div class="font-black text-sm leading-snug">${item.title[currentAgentLang]}</div>
+            ${currentAgentLang !== 'zh-TW' ? `<div class="text-xs text-slate-500 mt-1">${item.title['zh-TW']}</div>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActiveSop() {
+      const sop = sopDatabase[currentSopKey];
+      document.getElementById('sop-active-title').textContent = sop.title[currentAgentLang];
+      document.getElementById('sop-active-subtitle').textContent = sop.subtitle[currentAgentLang];
+      document.getElementById('active-step-indicator').textContent = `第 ${activeStepIndex + 1} 步驟 / 共 ${sop.steps.length} 步驟`;
+
+      const container = document.getElementById('sop-steps-container');
+      container.innerHTML = sop.steps.map((step, idx) => {
+        const isFocused = idx === activeStepIndex;
+        const phoneticLine = (currentAgentLang === 'nan-TW' && step.phoneticGuide && step.phoneticGuide['nan-TW'])
+          ? `<div class="text-xs font-mono text-pxGreen bg-pxGreenLight/70 px-3 py-1.5 rounded-lg border border-emerald-200 mt-2">${step.phoneticGuide['nan-TW']}</div>`
+          : '';
+
+        return `
+          <div onclick="selectAndToggleStep(${idx})" class="cursor-pointer p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${isFocused ? 'border-pxBlue bg-pxBlueLight/35 shadow-sm' : step.done ? 'border-pxGreen/50 bg-pxGreenLight/40' : 'border-slate-200 bg-slate-50 hover:border-pxBlue'}">
+            <div class="mt-0.5 w-7 h-7 rounded-lg flex items-center justify-center border-2 shrink-0 font-black text-xs tabular-nums ${step.done ? 'bg-pxGreen border-pxGreen text-white' : isFocused ? 'bg-pxBlue border-pxBlue text-white' : 'bg-white border-slate-300 text-slate-700'}">
+              ${step.done ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : idx + 1}
+            </div>
+            <div class="flex-grow">
+              <div class="font-extrabold text-slate-900 leading-relaxed ${step.done ? 'line-through opacity-65' : ''}">
+                ${step.main[currentAgentLang]}
+              </div>
+              ${currentAgentLang !== 'zh-TW' ? `<div class="text-xs text-slate-500 mt-1">${step.main['zh-TW']}</div>` : ''}
+              ${phoneticLine}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectSopScenario(key) {
+      stopSpeech();
+      currentSopKey = key;
+      activeStepIndex = 0;
+      renderSopScenarioList();
+      renderActiveSop();
+    }
+
+    function setAgentLanguage(lang) {
+      stopSpeech();
+      currentAgentLang = lang;
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        if (btn.dataset.lang === lang) {
+          btn.classList.add('bg-pxBlue', 'text-white', 'shadow-sm');
+          btn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+        } else {
+          btn.classList.remove('bg-pxBlue', 'text-white', 'shadow-sm');
+          btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+        }
+      });
+      renderSopScenarioList();
+      renderActiveSop();
+      const labels = {
+        'zh-TW': '國語',
+        'nan-TW': '台語 (臺灣閩南語)',
+        'en-US': '英語 (English)',
+        'vi-VN': '越南語 (Tiếng Việt)',
+        'id-ID': '印尼語 (Bahasa Indonesia)'
+      };
+      showToast(`已切換操作語言為：${labels[lang]}`, 'info');
+    }
+
+    function selectAndToggleStep(idx) {
+      activeStepIndex = idx;
+      sopDatabase[currentSopKey].steps[idx].done = !sopDatabase[currentSopKey].steps[idx].done;
+      renderActiveSop();
+    }
+
+    function prevSopStep() {
+      const total = sopDatabase[currentSopKey].steps.length;
+      activeStepIndex = (activeStepIndex - 1 + total) % total;
+      renderActiveSop();
+      speakCurrentStepOnly();
+    }
+
+    function nextSopStep() {
+      const total = sopDatabase[currentSopKey].steps.length;
+      activeStepIndex = (activeStepIndex + 1) % total;
+      renderActiveSop();
+      speakCurrentStepOnly();
+    }
+
+    function resetSopSteps() {
+      stopSpeech();
+      sopDatabase[currentSopKey].steps.forEach(s => { s.done = false; });
+      activeStepIndex = 0;
+      renderActiveSop();
+      showToast('已重設本項 SOP 步驟勾選狀態', 'info');
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.getElementById('voice-wave')?.classList.remove('speaking');
+    }
+
+    // Authentic Taiwanese Hokkien & Multi-Lingual Speech Synthesis
+    function speakScript(textToSpeak, langCode) {
+      const wave = document.getElementById('voice-wave');
+      if (!('speechSynthesis' in window)) {
+        showToast('目前瀏覽器不支援語音合成，請直接閱讀畫面步驟指引', 'warning');
+        return;
+      }
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      const voices = window.speechSynthesis.getVoices();
+
+      if (langCode === 'nan-TW') {
+        // Look for native Taiwanese Hokkien voice first; otherwise use zh-TW with Taiwanese phonetic script & cadence
+        const taiwaneseVoice = voices.find(v =>
+          v.lang.toLowerCase().includes('nan') ||
+          v.name.toLowerCase().includes('taiwanese') ||
+          v.name.includes('台語') ||
+          v.name.includes('閩南')
+        );
+        if (taiwaneseVoice) {
+          utterance.voice = taiwaneseVoice;
+          utterance.lang = taiwaneseVoice.lang;
+        } else {
+          const zhTwVoice = voices.find(v => v.lang === 'zh-TW' || v.lang === 'zh_TW');
+          if (zhTwVoice) utterance.voice = zhTwVoice;
+          utterance.lang = 'zh-TW';
+        }
+        utterance.rate = 0.86;
+        utterance.pitch = 0.94;
+      } else {
+        utterance.lang = langCode;
+        utterance.rate = 0.95;
+        utterance.pitch = 1.0;
+      }
+
+      utterance.onstart = () => wave?.classList.add('speaking');
+      utterance.onend = () => wave?.classList.remove('speaking');
+      utterance.onerror = () => wave?.classList.remove('speaking');
+
+      window.speechSynthesis.speak(utterance);
+      const langBadge = langCode === 'nan-TW' ? '台語發音' : '語音引導';
+      showToast(`正在播放${langBadge}操作指引...`, 'success');
+    }
+
+    function getStepSpokenText(step, lang) {
+      if (lang === 'nan-TW' && step.ttsPhonetic && step.ttsPhonetic['nan-TW']) {
+        return step.ttsPhonetic['nan-TW'];
+      }
+      return step.main[lang];
+    }
+
+    function speakCurrentStepOnly() {
+      const sop = sopDatabase[currentSopKey];
+      const step = sop.steps[activeStepIndex];
+      speakScript(getStepSpokenText(step, currentAgentLang), currentAgentLang);
+    }
+
+    function speakFullSop() {
+      const sop = sopDatabase[currentSopKey];
+      const fullText = sop.steps.map(s => getStepSpokenText(s, currentAgentLang)).join(' ');
+      speakScript(fullText, currentAgentLang);
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. INITIALIZATION
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+      renderStoreScenario();
+      renderESLGrid(false);
+      updatePrivacyDashboard();
+      renderAnonymizationDemo();
+      recalculateDynamicPricing();
+      selectRmnPlan('basic');
+      updateRmnPreview();
+      renderSopScenarioList();
+      renderActiveSop();
+    });
+  </script>
+</body>
+</html>
